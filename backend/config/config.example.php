@@ -25,9 +25,13 @@ define('SMTP_PORT', 587);
 define('SMTP_USER', '');                          // the "Login" shown in Brevo
 define('SMTP_PASS', '');                          // an SMTP key generated in Brevo
 
-define('POINTS_PER_DOLLAR',   10);
-define('POINTS_PER_REFERRAL', 50);
-define('POINTS_TO_HTG_RATE',  1);
+// Loyalty points. A player earns 1 point per POINTS_EARN_HTG_PER_POINT gourdes paid (MonCash etc.,
+// not wallet purchases), and 1 point converts to POINTS_TO_HTG_RATE gourdes of wallet credit
+// (minimum 100 points). With 50 and 1: about 2% back — 5,000 HTG spent = 100 HTG credit.
+define('POINTS_EARN_HTG_PER_POINT', 50);
+define('POINTS_TO_HTG_RATE',        1);
+define('POINTS_PER_REFERRAL',       50);  // points to the referrer on a friend's first delivered order
+define('POINTS_PER_DOLLAR',         10);  // no longer used (replaced by POINTS_EARN_HTG_PER_POINT)
 
 define('MONCASH_CLIENT_ID', '');
 define('MONCASH_SECRET',    '');

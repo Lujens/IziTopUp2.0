@@ -8,6 +8,7 @@ import type { Order } from "@/lib/api";
 import { formatDate, formatHTG, formatUSD } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { RedeemGuideCard } from "@/components/redeem-guide";
 
 export const Route = createFileRoute("/commande/$id")({
   head: () => ({
@@ -120,7 +121,7 @@ function OrderPage() {
               Ton code
             </p>
             <div className="mt-2 flex items-center gap-3">
-              <code className="min-w-0 flex-1 truncate text-lg font-extrabold">{code}</code>
+              <code className="min-w-0 flex-1 break-all text-lg font-extrabold">{code}</code>
               <Button
                 size="sm"
                 className="shrink-0 rounded-xl font-bold"
@@ -139,6 +140,13 @@ function OrderPage() {
               ? "Le paiement n'a pas abouti. Tu peux réessayer depuis la boutique."
               : "Ton code apparaîtra ici dès la confirmation du paiement. Cette page se met à jour automatiquement."}
           </p>
+        )}
+
+        {code && (
+          <RedeemGuideCard
+            productName={order?.product_name}
+            productSlug={order?.["product_slug"]}
+          />
         )}
 
         <div className="mt-8 flex flex-wrap gap-3">

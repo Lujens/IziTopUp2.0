@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/mot-de-passe-oublie")({
   head: () => ({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/mot-de-passe-oublie")({
       },
       { property: "og:title", content: "Mot de passe oublié — IziTopUp" },
       { property: "og:description", content: "Reçois un lien de réinitialisation par email." },
+      NOINDEX,
     ],
   }),
   component: ForgotPasswordPage,
@@ -35,8 +37,8 @@ function ForgotPasswordPage() {
 
       {sent ? (
         <div className="mt-8 rounded-3xl bg-secondary/70 p-6 text-sm">
-          Si un compte existe pour <span className="font-bold">{email}</span>, un email vient
-          d'être envoyé. Pense à vérifier tes spams.
+          Si un compte existe pour <span className="font-bold">{email}</span>, un email vient d'être
+          envoyé. Pense à vérifier tes spams.
         </div>
       ) : (
         <form

@@ -8,6 +8,8 @@ import { useI18n } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { GameCard, GameCardSkeleton } from "@/components/game-card";
 import { cn } from "@/lib/utils";
+import { inStockFirst } from "@/lib/stock";
+import { canonical, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/boutique")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -26,7 +28,9 @@ export const Route = createFileRoute("/boutique")({
         property: "og:description",
         content: "Trouve ton jeu et recharge en quelques secondes depuis Haïti.",
       },
+      ogUrl("/boutique"),
     ],
+    links: canonical("/boutique"),
   }),
   component: ShopPage,
 });
@@ -42,7 +46,7 @@ function ShopPage() {
     queryFn: async () => unwrapList<Product>(await api.products.list(), "products"),
   });
 
-  const products = useMemo(() => data ?? [], [data]);
+  const products = useMemo(() => inStockFirst(data ?? []), [data]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -55,7 +59,11 @@ function ShopPage() {
   const filtered = products.filter((p) => {
     const matchesCategory = category === "all" || p.category === category;
     const search = (q ?? "").toLowerCase().trim();
-    const matchesQuery = !search || String(p.name ?? "").toLowerCase().includes(search);
+    const matchesQuery =
+      !search ||
+      String(p.name ?? "")
+        .toLowerCase()
+        .includes(search);
     return matchesCategory && matchesQuery;
   });
 
@@ -68,9 +76,7 @@ function ShopPage() {
         <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q ?? ""}
-          onChange={(e) =>
-            navigate({ search: { q: e.target.value || undefined }, replace: true })
-          }
+          onChange={(e) => navigate({ search: { q: e.target.value || undefined }, replace: true })}
           placeholder={t("home.searchPlaceholder")}
           aria-label={t("home.searchPlaceholder")}
           className="h-13 rounded-2xl border-border bg-card pl-11 text-base shadow-soft"

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { api, unwrapItem } from "@/lib/api";
 import type { PaymentMethod, Order, Product } from "@/lib/api";
 import { formatHTG, formatUSD } from "@/lib/format";
+import { isOutOfStock } from "@/lib/stock";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/checkout/$packageId")({
       { title: "Paiement — IziTopUp" },
       {
         name: "description",
-        content: "Finalise ta recharge : MonCash, NatCash, carte bancaire ou portefeuille IziTopUp.",
+        content:
+          "Finalise ta recharge : MonCash, NatCash, carte bancaire ou portefeuille IziTopUp.",
       },
       { property: "og:title", content: "Paiement sécurisé — IziTopUp" },
       { property: "og:description", content: "Choisis ton moyen de paiement et reçois ton code." },
@@ -32,11 +34,46 @@ export const Route = createFileRoute("/checkout/$packageId")({
   component: CheckoutPage,
 });
 
-const methods: Array<{ id: PaymentMethod; label: string; desc: string; icon: typeof Wallet }> = [
-  { id: "moncash", label: "MonCash", desc: "Paiement mobile Digicel", icon: Smartphone },
-  { id: "natcash", label: "NatCash", desc: "Paiement mobile Natcom", icon: Banknote },
-  { id: "card", label: "Carte bancaire", desc: "Visa / Mastercard", icon: CreditCard },
-  { id: "wallet", label: "Portefeuille IziTopUp", desc: "Utilise ton solde", icon: Wallet },
+// MonCash and the IziTopUp wallet are live. NatCash and card (Stripe) are not wired up yet, so
+// they are shown but disabled; flip `available` when each one goes live.
+const methods: Array<{
+  id: PaymentMethod;
+  label: string;
+  desc: string;
+  icon: typeof Wallet;
+  logo?: string;
+  available: boolean;
+}> = [
+  {
+    id: "moncash",
+    label: "MonCash",
+    desc: "Paiement mobile Digicel",
+    icon: Smartphone,
+    logo: "/moncash-logo.jpg",
+    available: true,
+  },
+  {
+    id: "natcash",
+    label: "NatCash",
+    desc: "Paiement mobile Natcom",
+    icon: Banknote,
+    logo: "/natcash-logo.png",
+    available: false,
+  },
+  {
+    id: "card",
+    label: "Carte bancaire",
+    desc: "Visa / Mastercard",
+    icon: CreditCard,
+    available: false,
+  },
+  {
+    id: "wallet",
+    label: "Portefeuille IziTopUp",
+    desc: "Utilise ton solde",
+    icon: Wallet,
+    available: true,
+  },
 ];
 
 function CheckoutPage() {
@@ -59,6 +96,19 @@ function CheckoutPage() {
   });
 
   const pkg = product?.packages?.find((p) => String(p.id) === packageId) ?? null;
+  const outOfStock = pkg ? isOutOfStock(pkg) : false;
+
+  const { data: wallet } = useQuery({
+    queryKey: ["wallet"],
+    queryFn: () => api.referrals.wallet(),
+    enabled: ready && isAuthenticated,
+  });
+  const walletBalance = Number(wallet?.balance ?? 0);
+  // The server makes the final check (a promo code can lower the price); this only avoids
+  // offering the wallet when it clearly can't cover the package.
+  const walletTooLow = !coupon && pkg !== null && walletBalance < Number(pkg.price_usd ?? 0);
+  const isAvailable = (id: PaymentMethod, available: boolean) =>
+    available && !(id === "wallet" && walletTooLow);
 
   const pay = async () => {
     setLoading(true);
@@ -67,9 +117,16 @@ function CheckoutPage() {
         package_id: packageId,
         payment_method: method,
         ...(playerId ? { game_uid: playerId } : {}),
+        ...(coupon ? { coupon_code: coupon } : {}),
       })) as Order;
       const orderId = String(order.order_id ?? order.id ?? "");
       if (!orderId) throw new Error("Commande introuvable");
+
+      // Wallet orders are paid and delivered by the server right away.
+      if (method === "wallet") {
+        navigate({ to: "/checkout/return", search: { orderId, transactionId: undefined } });
+        return;
+      }
 
       const payment = await api.payments.initiate({ order_id: orderId });
       if (payment.redirect_url) {
@@ -94,9 +151,7 @@ function CheckoutPage() {
         </h2>
         <div className="mt-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="truncate text-lg font-extrabold">
-              {String(product?.name ?? "Recharge")}
-            </p>
+            <p className="truncate text-lg font-extrabold">{String(product?.name ?? "Recharge")}</p>
             <p className="mt-1 truncate text-sm text-muted-foreground">
               {pkg ? String(pkg.name ?? pkg.label ?? pkg.amount ?? "Package") : "Package"}
             </p>
@@ -105,9 +160,7 @@ function CheckoutPage() {
                 ID joueur : {playerId}
               </p>
             )}
-            {coupon && (
-              <p className="text-xs font-semibold text-primary">Code promo : {coupon}</p>
-            )}
+            {coupon && <p className="text-xs font-semibold text-primary">Code promo : {coupon}</p>}
           </div>
           <div className="shrink-0 text-right">
             <p className="text-2xl font-extrabold text-primary">{formatUSD(pkg?.price_usd)}</p>
@@ -122,30 +175,50 @@ function CheckoutPage() {
         <h2 className="text-xl font-extrabold">{t("checkout.method")}</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {methods.map((m) => {
-            const active = method === m.id;
+            const available = isAvailable(m.id, m.available);
+            const active = method === m.id && available;
+            const desc = !m.available
+              ? "Bientôt disponible"
+              : m.id === "wallet"
+                ? `Solde : ${formatUSD(walletBalance)}${walletTooLow ? " — insuffisant" : ""}`
+                : m.desc;
             return (
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setMethod(m.id)}
+                disabled={!available}
+                aria-disabled={!available}
+                onClick={() => available && setMethod(m.id)}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border p-4 text-left transition-all",
-                  active
-                    ? "border-primary bg-primary-soft"
-                    : "border-border bg-card hover:border-primary/40",
+                  !available && "cursor-not-allowed border-dashed bg-muted/40 opacity-60 grayscale",
+                  available &&
+                    (active
+                      ? "border-primary bg-primary-soft"
+                      : "border-border bg-card hover:border-primary/40"),
                 )}
               >
-                <span
-                  className={cn(
-                    "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
-                    active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
-                  )}
-                >
-                  <m.icon className="h-5 w-5" />
-                </span>
+                {m.logo ? (
+                  <img
+                    src={m.logo}
+                    alt={m.label}
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
+                      active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                    )}
+                  >
+                    <m.icon className="h-5 w-5" />
+                  </span>
+                )}
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold">{m.label}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{m.desc}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{desc}</span>
                 </span>
               </button>
             );
@@ -155,11 +228,11 @@ function CheckoutPage() {
 
       <Button
         size="lg"
-        disabled={loading}
+        disabled={loading || outOfStock}
         onClick={pay}
         className="mt-8 h-14 w-full rounded-2xl text-base font-bold shadow-accent"
       >
-        {loading ? "Traitement…" : t("checkout.pay")}
+        {outOfStock ? "Pas disponible pour le moment" : loading ? "Traitement…" : t("checkout.pay")}
       </Button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
         Paiement traité de manière sécurisée. Ton code est livré dès la confirmation.

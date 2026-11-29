@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/inscription")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/inscription")({
         property: "og:description",
         content: "Rejoins IziTopUp et gagne des points sur chaque recharge.",
       },
+      NOINDEX,
     ],
   }),
   component: RegisterPage,

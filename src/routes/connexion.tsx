@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/connexion")({
   head: () => ({
@@ -12,10 +13,12 @@ export const Route = createFileRoute("/connexion")({
       { title: "Connexion — IziTopUp" },
       {
         name: "description",
-        content: "Connecte-toi à ton compte IziTopUp pour voir tes commandes, ton portefeuille et tes points.",
+        content:
+          "Connecte-toi à ton compte IziTopUp pour voir tes commandes, ton portefeuille et tes points.",
       },
       { property: "og:title", content: "Connexion IziTopUp" },
       { property: "og:description", content: "Accède à ton compte IziTopUp." },
+      NOINDEX,
     ],
   }),
   component: LoginPage,
@@ -35,9 +38,7 @@ function LoginPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:py-20">
       <h1 className="text-3xl font-extrabold sm:text-4xl">Bon retour 👋</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Connecte-toi pour recharger en un clic.
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">Connecte-toi pour recharger en un clic.</p>
 
       <form
         className="mt-8 space-y-4"

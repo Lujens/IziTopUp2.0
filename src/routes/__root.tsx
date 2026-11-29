@@ -16,6 +16,8 @@ import { I18nProvider } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/contact";
+import { ORGANIZATION_JSON_LD } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -86,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Recharge Free Fire, PUBG, Mobile Legends et plus en Haïti. Paiement MonCash, NatCash ou carte. Code livré instantanément.",
+          "Recharge Free Fire, PUBG Mobile, Mobile Legends et Call of Duty en Haïti. Paiement MonCash, code livré instantanément.",
       },
       { name: "author", content: "IziTopUp" },
       { property: "og:title", content: "IziTopUp — Recharge tes jeux en Haïti" },
@@ -95,8 +97,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Diamants, UC et crédits de jeu livrés instantanément. Paiement local sécurisé.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "IziTopUp" },
+      { property: "og:locale", content: "fr_HT" },
+      { property: "og:image", content: `${SITE_URL}/hero-bg.png` },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${SITE_URL}/hero-bg.png` },
+      { name: "theme-color", content: "#673CE8" },
     ],
+    scripts: [{ type: "application/ld+json", children: ORGANIZATION_JSON_LD }],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

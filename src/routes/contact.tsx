@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { toast } from "sonner";
+import { Mail, MessageCircle } from "lucide-react";
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, SUPPORT_WHATSAPP_URL } from "@/lib/contact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { canonical, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -21,13 +22,19 @@ export const Route = createFileRoute("/contact")({
         property: "og:description",
         content: "Support rapide pour tes recharges de jeux en Haïti.",
       },
+      ogUrl("/contact"),
     ],
+    links: canonical("/contact"),
   }),
   component: ContactPage,
 });
 
 function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
@@ -41,14 +48,27 @@ function ContactPage() {
           className="rounded-3xl border border-border p-6 shadow-soft sm:p-8"
           onSubmit={(e) => {
             e.preventDefault();
+            // No mail backend for this form: open the player's email app with the message ready.
+            const body = `${message}
+
+— ${name} (${email})`;
+            window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+              subject,
+            )}&body=${encodeURIComponent(body)}`;
             setSent(true);
-            toast.success("Message envoyé. Nous te répondons très vite !");
           }}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="name">Nom</Label>
-              <Input id="name" required className="h-12 rounded-xl" placeholder="Ton nom" />
+              <Input
+                id="name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-12 rounded-xl"
+                placeholder="Ton nom"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -56,6 +76,8 @@ function ContactPage() {
                 id="email"
                 type="email"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="h-12 rounded-xl"
                 placeholder="toi@email.com"
               />
@@ -66,6 +88,8 @@ function ContactPage() {
             <Input
               id="subject"
               required
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
               className="h-12 rounded-xl"
               placeholder="Numéro de commande, problème de paiement…"
             />
@@ -76,13 +100,18 @@ function ContactPage() {
               id="message"
               required
               rows={6}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
               className="rounded-xl"
               placeholder="Explique-nous en quelques lignes…"
             />
           </div>
           <Button type="submit" className="mt-6 h-12 w-full rounded-2xl font-bold shadow-accent">
-            {sent ? "Message envoyé" : "Envoyer le message"}
+            {sent ? "Ouvrir à nouveau mon email" : "Envoyer par email"}
           </Button>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Ton application email s'ouvre avec le message prêt à envoyer à {SUPPORT_EMAIL}.
+          </p>
         </form>
 
         <div className="space-y-4">
@@ -90,20 +119,32 @@ function ContactPage() {
             {
               icon: MessageCircle,
               title: "WhatsApp",
-              value: "+509 0000 0000",
+              value: SUPPORT_WHATSAPP_DISPLAY,
               desc: "Réponse la plus rapide",
+              href: SUPPORT_WHATSAPP_URL,
             },
-            { icon: Mail, title: "Email", value: "support@izitopop.com", desc: "Sous 24 heures" },
-            { icon: Phone, title: "Téléphone", value: "+509 0000 0000", desc: "Lun–Sam, 8h–20h" },
+            {
+              icon: Mail,
+              title: "Email",
+              value: SUPPORT_EMAIL,
+              desc: "Réponse sous 24 heures",
+              href: `mailto:${SUPPORT_EMAIL}`,
+            },
           ].map((item) => (
-            <div key={item.title} className="rounded-3xl bg-secondary/70 p-6">
+            <a
+              key={item.title}
+              href={item.href}
+              target={item.href.startsWith("http") ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="block rounded-3xl bg-secondary/70 p-6 transition-colors hover:bg-secondary"
+            >
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <item.icon className="h-5 w-5" />
               </span>
               <h2 className="mt-4 text-base font-bold">{item.title}</h2>
               <p className="mt-1 text-sm font-semibold">{item.value}</p>
               <p className="text-xs text-muted-foreground">{item.desc}</p>
-            </div>
+            </a>
           ))}
         </div>
       </div>

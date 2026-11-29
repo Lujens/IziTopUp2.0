@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { isOutOfStock } from "@/lib/stock";
+import { canonical, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/jeu/$slug")({
   head: ({ params }) => {
@@ -24,14 +26,16 @@ export const Route = createFileRoute("/jeu/$slug")({
         { title: `Recharge ${pretty} — IziTopUp` },
         {
           name: "description",
-          content: `Recharge ${pretty} depuis Haïti en quelques secondes. Paiement MonCash, NatCash ou carte, code livré instantanément.`,
+          content: `Achète tes recharges ${pretty} en Haïti : paiement MonCash, code livré instantanément par email et dans ton compte.`,
         },
         { property: "og:title", content: `Recharge ${pretty} — IziTopUp` },
         {
           property: "og:description",
           content: `Choisis ton package ${pretty} et reçois ton code instantanément.`,
         },
+        ogUrl(`/jeu/${params.slug}`),
       ],
+      links: canonical(`/jeu/${params.slug}`),
     };
   },
   component: ProductPage,
@@ -133,23 +137,29 @@ function ProductPage() {
             <h2 className="text-xl font-extrabold">{t("product.packages")}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {packages.map((pkg) => {
-                const active = String(pkg.id) === selected;
+                const soldOut = isOutOfStock(pkg);
+                const active = String(pkg.id) === selected && !soldOut;
                 return (
                   <button
                     key={String(pkg.id)}
                     type="button"
-                    onClick={() => setSelected(String(pkg.id))}
+                    disabled={soldOut}
+                    aria-disabled={soldOut}
+                    onClick={() => !soldOut && setSelected(String(pkg.id))}
                     className={cn(
                       "flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-all",
-                      active
-                        ? "border-primary bg-primary-soft shadow-accent"
-                        : "border-border bg-card hover:border-primary/40",
+                      soldOut &&
+                        "cursor-not-allowed border-dashed bg-muted/40 opacity-60 grayscale",
+                      !soldOut &&
+                        (active
+                          ? "border-primary bg-primary-soft shadow-accent"
+                          : "border-border bg-card hover:border-primary/40"),
                     )}
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{packageLabel(pkg)}</p>
                       <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                        {formatHTG(pkg.price_htg)}
+                        {soldOut ? "Pas disponible pour le moment" : formatHTG(pkg.price_htg)}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">

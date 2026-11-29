@@ -114,6 +114,8 @@ export type Package = {
   price_usd?: string | number;
   price_htg?: string | number;
   bonus?: string | null;
+  /** Number of unsold codes, as returned by the products API. */
+  stock_count?: number | string;
   [key: string]: unknown;
 };
 
@@ -126,6 +128,8 @@ export type Product = {
   image?: string;
   image_url?: string;
   packages?: Package[];
+  /** Unsold codes across all of the game's packages. */
+  stock_count?: number | string;
   [key: string]: unknown;
 };
 
@@ -214,6 +218,7 @@ export const api = {
       package_id: number | string;
       payment_method: PaymentMethod;
       game_uid?: string;
+      coupon_code?: string;
     }) =>
       apiRequest<Order>("/orders/index.php?action=create", { method: "POST", body, auth: true }),
     list: () =>

@@ -14,12 +14,11 @@ const dict = {
   "nav.register": { fr: "Créer un compte", ht: "Kreye yon kont" },
   "nav.logout": { fr: "Déconnexion", ht: "Dekonekte" },
 
-  "home.badge": { fr: "Recharge instantanée en Haïti", ht: "Rechaj rapid ann Ayiti" },
   "home.title1": { fr: "Recharge ton jeu", ht: "Rechaje jwèt ou" },
   "home.title2": { fr: "en 2 minutes.", ht: "an 2 minit." },
   "home.sub": {
-    fr: "Diamants, UC, crédits et cartes cadeaux — payés en MonCash, NatCash ou par carte. Code livré instantanément.",
-    ht: "Dyaman, UC, kredi ak kat kado — peye ak MonCash, NatCash oswa kat. Kòd la rive lamenm.",
+    fr: "Diamants, UC, crédits et cartes cadeaux — payés avec MonCash. Code livré instantanément.",
+    ht: "Dyaman, UC, kredi ak kat kado — peye ak MonCash. Kòd la rive lamenm.",
   },
   "home.searchPlaceholder": { fr: "Cherche un jeu…", ht: "Chèche yon jwèt…" },
   "home.cta": { fr: "Voir la boutique", ht: "Gade boutik la" },
@@ -33,8 +32,8 @@ const dict = {
   },
   "home.step2": { fr: "Paye en toute sécurité", ht: "Peye an sekirite" },
   "home.step2d": {
-    fr: "MonCash, NatCash, carte bancaire ou ton portefeuille IziTopUp.",
-    ht: "MonCash, NatCash, kat bankè oswa bous IziTopUp ou.",
+    fr: "Paye avec MonCash. NatCash et carte bancaire arrivent bientôt.",
+    ht: "Peye ak MonCash. NatCash ak kat bankè ap vini byento.",
   },
   "home.step3": { fr: "Reçois ton code", ht: "Resevwa kòd ou" },
   "home.step3d": {

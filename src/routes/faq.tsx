@@ -1,6 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { canonical, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
@@ -16,6 +22,22 @@ export const Route = createFileRoute("/faq")({
         property: "og:description",
         content: "Réponses aux questions fréquentes sur les recharges, paiements et livraisons.",
       },
+      ogUrl("/faq"),
+    ],
+    links: canonical("/faq"),
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
+        }),
+      },
     ],
   }),
   component: FaqPage,
@@ -28,11 +50,11 @@ const faqs = [
   },
   {
     q: "Quels moyens de paiement acceptez-vous ?",
-    a: "MonCash, NatCash, carte bancaire (Visa / Mastercard) et le solde de ton portefeuille IziTopUp.",
+    a: "MonCash pour le moment. NatCash et la carte bancaire (Visa / Mastercard) arrivent bientôt.",
   },
   {
     q: "Où est-ce que je retrouve mon code ?",
-    a: "Dans ton compte, section Commandes. Le code apparaît dès que la livraison est confirmée, avec un bouton pour le copier.",
+    a: "Sur la page de confirmation juste après le paiement, dans l'email de livraison, et dans ton compte, section Commandes. Chaque commande affiche aussi les étapes pour utiliser ton code dans le jeu.",
   },
   {
     q: "Comment fonctionnent les points ?",

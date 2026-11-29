@@ -89,10 +89,54 @@ async function forwardMoncashAlert(request: Request, url: URL): Promise<Response
   }
 }
 
+// ── /sitemap.xml ──
+// Built from the products API so new games appear in search engines without a redeploy.
+const SITE = "https://izitopups.com";
+const STATIC_PAGES = ["/", "/boutique", "/faq", "/contact"];
+const SITEMAP_TTL_MS = 60 * 60 * 1000;
+let sitemapCache: { xml: string; at: number } | undefined;
+
+async function gameSlugs(): Promise<string[]> {
+  const res = await fetch("https://api.izitopups.com/api/products/index.php?action=list");
+  const json = (await res.json()) as { data?: { products?: Array<{ slug?: unknown }> } };
+  return (json.data?.products ?? [])
+    .map((p) => (typeof p.slug === "string" ? p.slug : ""))
+    .filter((slug) => /^[a-z0-9-]+$/i.test(slug));
+}
+
+async function sitemapResponse(): Promise<Response> {
+  if (!sitemapCache || Date.now() - sitemapCache.at > SITEMAP_TTL_MS) {
+    let slugs: string[] = [];
+    try {
+      slugs = await gameSlugs();
+    } catch (error) {
+      console.error("sitemap: could not load products", error);
+    }
+    const urls = [...STATIC_PAGES, ...slugs.map((slug) => `/jeu/${slug}`)]
+      .map((path) => `  <url><loc>${SITE}${path === "/" ? "" : path}</loc></url>`)
+      .join("\n");
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+    // Only cache a sitemap that includes the games, so an API hiccup isn't cached for an hour.
+    if (slugs.length > 0) sitemapCache = { xml, at: Date.now() };
+    else return xmlResponse(xml);
+  }
+  return xmlResponse(sitemapCache.xml);
+}
+
+function xmlResponse(xml: string): Response {
+  return new Response(xml, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const url = new URL(request.url);
     if (isMoncashAlert(url)) return forwardMoncashAlert(request, url);
+    if (url.pathname === "/sitemap.xml") return sitemapResponse();
 
     try {
       const handler = await getServerEntry();

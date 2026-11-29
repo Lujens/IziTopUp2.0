@@ -1,13 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, CreditCard, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, CreditCard, Search, ShieldCheck, Zap } from "lucide-react";
 import { api, unwrapList } from "@/lib/api";
 import type { Product } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GameCard, GameCardSkeleton } from "@/components/game-card";
+import { inStockFirst } from "@/lib/stock";
+import { canonical, ogUrl } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,14 +18,16 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Recharge Free Fire, PUBG Mobile, Mobile Legends et plus depuis Haïti. MonCash, NatCash, carte bancaire. Code livré instantanément.",
+          "Recharge Free Fire, PUBG Mobile, Mobile Legends et Call of Duty depuis Haïti. Paiement MonCash, code livré instantanément.",
       },
       { property: "og:title", content: "IziTopUp — Recharge tes jeux en 2 minutes" },
       {
         property: "og:description",
         content: "Diamants, UC et crédits livrés instantanément. Paiement local sécurisé en Haïti.",
       },
+      ogUrl("/"),
     ],
+    links: canonical("/"),
   }),
   component: HomePage,
 });
@@ -38,28 +42,20 @@ function HomePage() {
     queryFn: async () => unwrapList<Product>(await api.products.list(), "products"),
   });
 
-  const products = data ?? [];
+  const products = inStockFirst(data ?? []);
   const popular = products.slice(0, 8);
 
   return (
     <div>
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0">
-          <img
-            src="/hero-bg.png"
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
+          <img src="/hero-bg.png" alt="" className="h-full w-full object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white/20" />
           <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-white" />
         </div>
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pt-20">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-accent-foreground">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("home.badge")}
-            </span>
-            <h1 className="text-balance-tight mt-5 text-5xl font-extrabold leading-[0.95] sm:text-7xl">
+            <h1 className="text-balance-tight text-5xl font-extrabold leading-[0.95] sm:text-7xl">
               {t("home.title1")}
               <br />
               <span className="text-primary">{t("home.title2")}</span>
@@ -103,7 +99,7 @@ function HomePage() {
                 <ShieldCheck className="h-4 w-4 text-primary" /> Paiement sécurisé
               </span>
               <span className="inline-flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-primary" /> MonCash · NatCash · Carte
+                <CreditCard className="h-4 w-4 text-primary" /> Paiement MonCash
               </span>
             </div>
           </div>

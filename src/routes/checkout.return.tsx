@@ -7,6 +7,7 @@ import { api, unwrapItem } from "@/lib/api";
 import type { Order } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { RedeemGuideCard } from "@/components/redeem-guide";
 
 export const Route = createFileRoute("/checkout/return")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -168,7 +169,7 @@ function CheckoutReturnPage() {
                   Ton code
                 </p>
                 <div className="mt-2 flex items-center gap-3">
-                  <code className="min-w-0 flex-1 truncate text-lg font-extrabold">
+                  <code className="min-w-0 flex-1 break-all text-lg font-extrabold">
                     {order.delivered_code}
                   </code>
                   <Button
@@ -183,6 +184,13 @@ function CheckoutReturnPage() {
                   </Button>
                 </div>
               </div>
+            )}
+
+            {order?.delivered_code && (
+              <RedeemGuideCard
+                productName={order.product_name}
+                productSlug={order["product_slug"]}
+              />
             )}
 
             <div className="mt-8 flex flex-wrap gap-3">

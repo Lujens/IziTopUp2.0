@@ -137,57 +137,113 @@ function sendEmailViaSmtp(string $toEmail, string $toName, string $subject, stri
     return $ok;
 }
 
-function emailTemplate(string $body): string {
-    return "<!DOCTYPE html><html><head><meta charset='UTF-8'></head><body style='margin:0;padding:0;background:#F8F9FC;font-family:sans-serif'>
-    <div style='max-width:560px;margin:0 auto;padding:2rem 1rem'>
-      <div style='background:#6C63FF;border-radius:16px 16px 0 0;padding:1.5rem 2rem;text-align:center'>
-        <h1 style='color:#fff;margin:0;font-size:1.4rem;font-weight:800'>⚡ IziTopUp</h1>
-        <p style='color:rgba(255,255,255,0.8);margin:0.25rem 0 0;font-size:0.8rem'>Top-up jwèt ou an 60 segonn</p>
-      </div>
-      <div style='background:#fff;border-radius:0 0 16px 16px;padding:2rem;border:1px solid #E8EAF0;border-top:none'>
+// ── BRANDED TEMPLATES ──
+// Colors match the website (src/styles.css): primary #673CE8, soft #EFEEFF, text #111115.
+// Support details match src/lib/contact.ts on the frontend.
+const SUPPORT_WHATSAPP_DISPLAY = '+509 36 67 5071';
+const SUPPORT_WHATSAPP_URL     = 'https://wa.me/50936675071';
+const SUPPORT_EMAIL            = 'hello@izitopups.com';
+
+/** Escape a value for HTML output (names and codes come from users/the database). */
+function e($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+
+function emailButton(string $href, string $label): string {
+    return "<table role='presentation' cellpadding='0' cellspacing='0' border='0' style='margin:8px auto 0'><tr>
+      <td style='border-radius:14px;background:#673CE8'>
+        <a href='" . e($href) . "' style='display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px'>" . e($label) . "</a>
+      </td></tr></table>";
+}
+
+function emailTemplate(string $body, string $preheader = ''): string {
+    $year = date('Y');
+    $app  = e(APP_URL);
+    $wa   = e(SUPPORT_WHATSAPP_URL);
+    $waD  = e(SUPPORT_WHATSAPP_DISPLAY);
+    $mail = e(SUPPORT_EMAIL);
+    $pre  = e($preheader);
+    return "<!DOCTYPE html><html lang='ht'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>IziTopUp</title></head>
+<body style='margin:0;padding:0;background:#F4F4F7;-webkit-text-size-adjust:100%'>
+  <div style='display:none;max-height:0;overflow:hidden;opacity:0'>{$pre}</div>
+  <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#F4F4F7'><tr><td align='center' style='padding:24px 12px'>
+    <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='max-width:560px'>
+      <tr><td style='padding:8px 8px 20px' align='left'>
+        <a href='{$app}' style='text-decoration:none'><img src='{$app}/IziTopUp-logo.png' alt='IziTopUp' height='44' style='display:block;height:44px;width:auto;border:0'></a>
+      </td></tr>
+      <tr><td style='background:#ffffff;border-radius:24px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#111115;border-top:6px solid #673CE8'>
         {$body}
-        <hr style='border:none;border-top:1px solid #E8EAF0;margin:1.5rem 0'>
-        <p style='color:#9CA3AF;font-size:0.72rem;text-align:center;margin:0'>© " . date('Y') . " IziTopUp · izitopups.com</p>
-      </div>
-    </div></body></html>";
+      </td></tr>
+      <tr><td style='padding:24px 8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#686870' align='center'>
+        <strong style='color:#111115'>Bezwen èd?</strong><br>
+        WhatsApp: <a href='{$wa}' style='color:#673CE8;text-decoration:none;font-weight:700'>{$waD}</a>
+        &nbsp;·&nbsp; Email: <a href='mailto:{$mail}' style='color:#673CE8;text-decoration:none;font-weight:700'>{$mail}</a>
+      </td></tr>
+      <tr><td style='padding:4px 8px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#9A9AA3' align='center'>
+        © {$year} IziTopUp · <a href='{$app}' style='color:#9A9AA3'>izitopups.com</a> · Rechaje jwèt ou ann Ayiti
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>";
+}
+
+function emailHeading(string $text): string {
+    return "<h1 style='margin:0 0 12px;font-size:24px;line-height:30px;font-weight:800;color:#111115'>" . $text . "</h1>";
+}
+
+function emailParagraph(string $text): string {
+    return "<p style='margin:0 0 20px;font-size:15px;line-height:24px;color:#686870'>" . $text . "</p>";
+}
+
+function emailDetails(array $rows): string {
+    $html = "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#F4F4F7;border-radius:16px;margin:0 0 20px'>";
+    foreach ($rows as $label => $value) {
+        $html .= "<tr><td style='padding:10px 16px;font-size:13px;color:#686870'>" . e($label) . "</td>
+                  <td style='padding:10px 16px;font-size:13px;font-weight:700;color:#111115' align='right'>" . e($value) . "</td></tr>";
+    }
+    return $html . "</table>";
 }
 
 function emailWelcome(string $email, string $name): void {
-    $body = "<h2 style='color:#0F172A;margin:0 0 0.5rem'>Byenvini, {$name}! 👋</h2>
-      <p style='color:#6B7280;line-height:1.75;margin:0 0 1.5rem'>Achte diamonds Free Fire, UC PUBG, V-Bucks Fortnite — peye ak MonCash oswa NatCash epi resevwa kòd ou an mwens ke 60 segonn.</p>
-      <div style='text-align:center'><a href='" . APP_URL . "' style='background:#6C63FF;color:#fff;padding:0.875rem 2rem;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block'>🎮 Kòmanse achte →</a></div>";
-    sendEmail($email, $name, "Byenvini sou IziTopUp! 🎮", emailTemplate($body));
+    $body = emailHeading('Byenvini, ' . e($name) . '! 👋')
+        . emailParagraph('Kont IziTopUp ou pare. Achte dyaman Free Fire, UC PUBG Mobile, dyaman Mobile Legends ak plis ankò — peye ak MonCash epi resevwa kòd ou nan kèk segonn.')
+        . emailParagraph('Chak acha fè w genyen pwen ou ka konvèti an kredi. Envite zanmi w ak kòd referans ou pou w genyen plis.')
+        . emailButton(APP_URL . '/boutique', 'Kòmanse rechaje');
+    sendEmail($email, $name, 'Byenvini sou IziTopUp 🎮', emailTemplate($body, 'Kont ou pare — rechaje jwèt ou an kèk segonn.'));
 }
 
 function emailOrderConfirm(string $email, string $name, array $order): void {
-    $body = "<h2 style='color:#0F172A;margin:0 0 0.5rem'>Kòmand ou konfime ✅</h2>
-      <div style='background:#F8F9FC;border-radius:12px;padding:1.25rem;margin:0 0 1rem'>
-        <p style='margin:0.3rem 0;font-size:0.85rem;color:#374151'><strong>Nimewo:</strong> {$order['order_number']}</p>
-        <p style='margin:0.3rem 0;font-size:0.85rem;color:#374151'><strong>Pwodwi:</strong> {$order['product_name']} · {$order['package_label']}</p>
-        <p style='margin:0.3rem 0;font-size:0.85rem;color:#374151'><strong>Total:</strong> \${$order['price_usd']} ({$order['price_htg']} HTG)</p>
-      </div>";
-    sendEmail($email, $name, "Kòmand #{$order['order_number']} konfime — IziTopUp", emailTemplate($body));
+    $body = emailHeading('Kòmand ou konfime ✅')
+        . emailParagraph('Mèsi ' . e($name) . '! Nou resevwa kòmand ou.')
+        . emailDetails([
+            'Kòmand' => $order['order_number'],
+            'Pwodwi' => trim($order['product_name'] . ' · ' . ($order['package_label'] ?? ''), ' ·'),
+            'Total'  => '$' . $order['price_usd'] . ' · ' . $order['price_htg'] . ' HTG',
+        ]);
+    sendEmail($email, $name, "Kòmand {$order['order_number']} konfime — IziTopUp", emailTemplate($body, 'Nou resevwa kòmand ou.'));
 }
 
 function emailCodeDelivery(string $email, string $name, array $order, string $code): void {
-    $body = "<h2 style='color:#0F172A;margin:0 0 0.5rem'>Kòd ou a prè! ⚡</h2>
-      <div style='background:#F5F4FF;border:2px solid #6C63FF;border-radius:12px;padding:1.5rem;text-align:center;margin:0 0 1rem'>
-        <p style='font-size:0.72rem;color:#6B7280;text-transform:uppercase;letter-spacing:1px;margin:0 0 0.5rem'>Kòd ou an</p>
-        <p style='font-family:monospace;font-size:1.6rem;font-weight:700;color:#6C63FF;letter-spacing:3px;margin:0 0 0.75rem'>{$code}</p>
-      </div>
-      <div style='background:#F8F9FC;border-radius:10px;padding:1rem;margin:0 0 1rem'>
-        <p style='margin:0.25rem 0;font-size:0.82rem;color:#374151'><strong>Kòmand:</strong> {$order['order_number']}</p>
-        <p style='margin:0.25rem 0;font-size:0.82rem;color:#374151'><strong>Pwodwi:</strong> {$order['product_name']} · {$order['package_label']}</p>
-      </div>";
-    sendEmail($email, $name, "⚡ Kòd {$order['product_name']} ou a — IziTopUp", emailTemplate($body));
+    $orderUrl = APP_URL . '/commande/' . (int)$order['id'];
+    $body = emailHeading('Kòd ou a pare! ⚡')
+        . emailParagraph('Bonjou ' . e($name) . ', men kòd ' . e($order['product_name']) . ' ou a. Kopye l epi itilize l nan jwèt la.')
+        . "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#EFEEFF;border-radius:16px;margin:0 0 20px'><tr><td align='center' style='padding:22px 16px'>
+             <div style='font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4C28B2'>Kòd ou</div>
+             <div style='margin-top:8px;font-family:Consolas,Menlo,monospace;font-size:22px;line-height:30px;font-weight:700;color:#111115;word-break:break-all'>" . e($code) . "</div>
+           </td></tr></table>"
+        . emailDetails([
+            'Kòmand' => $order['order_number'],
+            'Pwodwi' => trim($order['product_name'] . ' · ' . ($order['package_label'] ?? ''), ' ·'),
+        ])
+        . emailParagraph('Ou pa konn kijan pou itilize kòd la? Nou mete etap yo pou jwèt ou a sou paj kòmand ou.')
+        . emailButton($orderUrl, 'Wè etap pou itilize kòd la');
+    sendEmail($email, $name, "⚡ Kòd {$order['product_name']} ou a — IziTopUp", emailTemplate($body, 'Kòd ou a pare — kopye l epi itilize l nan jwèt la.'));
 }
 
 function emailPasswordReset(string $email, string $name, string $resetLink): void {
-    $body = "<h2 style='color:#0F172A;margin:0 0 0.5rem'>Reset modpas ou 🔒</h2>
-      <p style='color:#6B7280;margin:0 0 1.5rem'>Bonjou {$name}, klike bouton an pou kreye yon nouvo modpas.</p>
-      <div style='text-align:center;margin:0 0 1.5rem'>
-        <a href='{$resetLink}' style='background:#6C63FF;color:#fff;padding:0.875rem 2rem;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block'>Reset Modpas Mwen →</a>
-      </div>
-      <p style='color:#9CA3AF;font-size:0.8rem;margin:0'>Lyen sa a ekspire nan 30 minit.</p>";
-    sendEmail($email, $name, "Reset modpas ou — IziTopUp", emailTemplate($body));
+    $body = emailHeading('Chanje modpas ou 🔒')
+        . emailParagraph('Bonjou ' . e($name) . ', nou resevwa yon demann pou chanje modpas kont IziTopUp ou. Klike bouton an pou kreye yon nouvo modpas.')
+        . emailButton($resetLink, 'Chanje modpas mwen')
+        . "<p style='margin:20px 0 0;font-size:13px;line-height:20px;color:#9A9AA3'>Lyen sa a ekspire nan 30 minit. Si se pa ou ki mande sa, ou pa bezwen fè anyen.</p>";
+    sendEmail($email, $name, 'Chanje modpas ou — IziTopUp', emailTemplate($body, 'Lyen pou chanje modpas ou (valab 30 minit).'));
 }
