@@ -304,7 +304,7 @@ function deliverCode(): void {
         $uStmt = $db->prepare("SELECT email, first_name FROM users WHERE id=?");
         $uStmt->execute([$auth['user_id']]);
         $user = $uStmt->fetch();
-        emailCodeDelivery($user['email'], $user['first_name'], $order, $inv['code']);
+        emailCodeDelivery($user['email'], $user['first_name'], $order, $inv['code'], userLang((int)$auth['user_id']));
 
         logAction($auth['user_id'], 'code_delivered', ['order_id' => $orderId]);
 

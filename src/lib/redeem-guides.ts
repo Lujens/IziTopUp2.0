@@ -92,16 +92,20 @@ const GUIDES: Array<{ match: string[]; guide: RedeemGuide }> = [
           ht: "Nan jwèt la, peze sou avatar ou : note User ID ou ak Zone ID ou (chif ki nan parantèz la).",
         },
         {
-          fr: "Ouvre la page de recharge où ce code s'utilise et choisis Mobile Legends.",
-          ht: "Louvri paj rechaj kote kòd sa a itilize a epi chwazi Mobile Legends.",
+          fr: "Ouvre la page officielle « Code Exchange » de Mobile Legends et entre ton code, ton User ID et ton Zone ID.",
+          ht: "Louvri paj ofisyèl « Code Exchange » Mobile Legends la epi mete kòd ou, User ID ak Zone ID ou.",
         },
         {
-          fr: "Entre ton User ID, ton Zone ID et le code, puis valide.",
-          ht: "Mete User ID, Zone ID ak kòd la, epi valide.",
+          fr: "Touche « Send » à côté du code de vérification : un code temporaire arrive dans le Mail du jeu.",
+          ht: "Peze « Send » bò kòd verifikasyon an : yon kòd tanporè rive nan Mail jwèt la.",
         },
         {
-          fr: "Les diamants arrivent dans ton compte en quelques minutes.",
-          ht: "Dyaman yo rive sou kont ou nan kèk minit.",
+          fr: "Copie ce code de vérification depuis le Mail du jeu, colle-le sur la page, puis touche « Redeem ».",
+          ht: "Kopye kòd verifikasyon sa a nan Mail jwèt la, kole l sou paj la, epi peze « Redeem ».",
+        },
+        {
+          fr: "Les diamants arrivent dans le Mail du jeu. Ne donne jamais ton mot de passe : la page ne le demande pas.",
+          ht: "Dyaman yo rive nan Mail jwèt la. Pa janm bay modpas ou : paj la pa mande l.",
         },
       ],
     },
@@ -116,20 +120,20 @@ const GUIDES: Array<{ match: string[]; guide: RedeemGuide }> = [
           ht: "Kopye kòd ou a ak bouton « Kopye » a.",
         },
         {
-          fr: "Dans le jeu, ouvre ton profil et note ton UID.",
-          ht: "Nan jwèt la, louvri pwofil ou epi note UID ou.",
+          fr: "Dans le jeu, touche ton profil et note ton UID (version Activision du jeu).",
+          ht: "Nan jwèt la, peze sou pwofil ou epi note UID ou (vèsyon Activision jwèt la).",
         },
         {
-          fr: "Ouvre la page de recharge où ce code s'utilise et choisis Call of Duty Mobile.",
-          ht: "Louvri paj rechaj kote kòd sa a itilize a epi chwazi Call of Duty Mobile.",
+          fr: "Ouvre le centre de rédemption officiel Call of Duty Mobile d'Activision.",
+          ht: "Louvri sant rediksyon ofisyèl Call of Duty Mobile Activision la.",
         },
         {
-          fr: "Entre ton UID et le code, puis valide.",
-          ht: "Mete UID ou ak kòd la, epi valide.",
+          fr: "Entre ton UID, le code et le code de vérification (captcha), puis valide. Ton mot de passe n'est jamais demandé.",
+          ht: "Mete UID ou, kòd la ak kòd verifikasyon an (captcha), epi valide. Yo pa janm mande modpas ou.",
         },
         {
-          fr: "Les CP sont ajoutés à ton compte en quelques minutes.",
-          ht: "CP yo ajoute sou kont ou nan kèk minit.",
+          fr: "Les CP arrivent dans la boîte Mail du jeu en quelques minutes.",
+          ht: "CP yo rive nan bwat Mail jwèt la nan kèk minit.",
         },
       ],
     },
@@ -189,6 +193,8 @@ const MORE_GUIDES: Array<{ match: string[]; guide: RedeemGuide }> = [
     match: ["playstation", "psn"],
     guide: {
       game: "PlayStation",
+      url: "https://www.playstation.com/redeem",
+      urlLabel: { fr: "Guide officiel PlayStation", ht: "Gid ofisyèl PlayStation" },
       steps: [
         {
           fr: "Copie ton code avec le bouton « Copier ».",
@@ -199,12 +205,42 @@ const MORE_GUIDES: Array<{ match: string[]; guide: RedeemGuide }> = [
           ht: "Sou konsòl ou, louvri PlayStation Store.",
         },
         {
-          fr: "Ouvre le menu « … » puis choisis « Utiliser un code ».",
-          ht: "Louvri meni « … » a epi chwazi « Itilize yon kòd ».",
+          fr: "Touche ton profil en haut de l'écran, puis choisis « Utiliser un code » (Redeem Code).",
+          ht: "Peze sou pwofil ou anlè ekran an, epi chwazi « Itilize yon kòd » (Redeem Code).",
         },
         {
-          fr: "Entre le code et confirme : le crédit est ajouté à ton compte PSN.",
-          ht: "Antre kòd la epi konfime : kredi a ajoute sou kont PSN ou.",
+          fr: "Entre le code de 12 caractères et touche « Continuer » : le crédit est ajouté à ton compte PSN.",
+          ht: "Antre kòd 12 karaktè a epi peze « Kontinye » : kredi a ajoute sou kont PSN ou.",
+        },
+        {
+          fr: "Le code ne marche que dans la même région PlayStation Store que ton compte.",
+          ht: "Kòd la mache sèlman nan menm rejyon PlayStation Store ak kont ou.",
+        },
+      ],
+    },
+  },
+  {
+    match: ["clash-of-clans", "clash of clans"],
+    guide: {
+      game: "Clash of Clans",
+      url: "https://store.supercell.com",
+      urlLabel: { fr: "Ouvrir le Supercell Store", ht: "Louvri Supercell Store" },
+      steps: [
+        {
+          fr: "Copie ton code avec le bouton « Copier ».",
+          ht: "Kopye kòd ou a ak bouton « Kopye » a.",
+        },
+        {
+          fr: "Ouvre le Supercell Store officiel et connecte-toi avec le même Supercell ID que dans le jeu.",
+          ht: "Louvri Supercell Store ofisyèl la epi konekte ak menm Supercell ID ou itilize nan jwèt la.",
+        },
+        {
+          fr: "Utilise la carte cadeau / le code (option « Redeem » en bas de la page) pour l'ajouter à ton solde.",
+          ht: "Itilize kat kado a / kòd la (opsyon « Redeem » anba paj la) pou ajoute l sou balans ou.",
+        },
+        {
+          fr: "Choisis Clash of Clans, achète tes gemmes avec ce solde : elles arrivent dans le jeu.",
+          ht: "Chwazi Clash of Clans, achte jèm ou yo ak balans sa a : yo rive nan jwèt la.",
         },
       ],
     },

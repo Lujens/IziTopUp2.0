@@ -72,7 +72,7 @@ function autoDeliverCode(int $orderId): void {
         $db->commit();
 
         require_once __DIR__ . '/email.php';
-        emailCodeDelivery($order['email'], $order['first_name'], $order, $inv['code']);
+        emailCodeDelivery($order['email'], $order['first_name'], $order, $inv['code'], userLang((int)$order['user_id']));
         logAction($order['user_id'], 'code_auto_delivered', ['order_id' => $orderId]);
 
     } catch (Exception $e) {

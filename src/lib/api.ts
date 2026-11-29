@@ -55,6 +55,18 @@ type RequestOptions = {
   auth?: boolean;
 };
 
+/** Add the visitor's FR/HT choice so the API can send emails in that language. */
+function withLang(url: string): string {
+  let lang = "fr";
+  try {
+    if (typeof window !== "undefined" && window.localStorage.getItem("izitopop_lang") === "ht")
+      lang = "ht";
+  } catch {
+    // storage blocked: keep French
+  }
+  return `${url}${url.includes("?") ? "&" : "?"}lang=${lang}`;
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, auth = false } = options;
 
@@ -69,7 +81,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     const init: RequestInit = { method, headers };
     if (body !== undefined) init.body = JSON.stringify(body);
-    res = await fetch(`${API_BASE}${path}`, init);
+    res = await fetch(withLang(`${API_BASE}${path}`), init);
   } catch {
     throw new ApiError("Connexion impossible. Vérifie ton réseau.", 0);
   }

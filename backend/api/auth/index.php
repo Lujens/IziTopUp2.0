@@ -69,8 +69,10 @@ function register(): void {
     $token = generateToken($userId);
     saveToken($userId, $token);
 
-    // Send welcome email (non-blocking)
-    emailWelcome($email, $firstName);
+    // Remember the language the player signed up in, then send the welcome email in it.
+    $lang = requestLang() ?? 'fr';
+    rememberUserLang($userId);
+    emailWelcome($email, $firstName, $lang);
 
     logAction($userId, 'register', ['email' => $email, 'referred_by' => $referredBy]);
 
@@ -175,7 +177,7 @@ function forgotPassword(): void {
         $db->prepare("INSERT INTO password_resets (email, token, expires_at) VALUES (?,?,?)")
            ->execute([$email, $token, $expires]);
         $link = APP_URL . "/reinitialiser?token=" . $token;
-        emailPasswordReset($email, $user['first_name'], $link);
+        emailPasswordReset($email, $user['first_name'], $link, requestLang() ?? userLang((int)$user['id']));
     }
 
     success('Si email sa a egziste, ou ap resevwa yon lyen reset.');

@@ -82,7 +82,37 @@ function requireAuth(): array {
     $user = validateToken($token);
     if (!$user) error('Sesyon ekspire — konekte ankò', 401);
     if ($user['status'] === 'blocked') error('Kont ou bloke — kontakte sipò', 403);
+    rememberUserLang((int)$user['user_id']);
     return $user;
+}
+
+// ── LANGUAGE ──
+// The website adds ?lang=fr|ht (its FR/HT toggle) to every API call. We remember it on the user
+// so emails sent later without a browser (e.g. code delivery after MonCash) use that language.
+// All of this is best-effort: before the users.lang column exists it silently does nothing.
+function requestLang(): ?string {
+    $lang = $_GET['lang'] ?? '';
+    return in_array($lang, ['fr', 'ht'], true) ? $lang : null;
+}
+
+function rememberUserLang(int $userId): void {
+    $lang = requestLang();
+    if (!$lang) return;
+    try {
+        getDB()->prepare("UPDATE users SET lang = ? WHERE id = ? AND (lang IS NULL OR lang <> ?)")
+               ->execute([$lang, $userId, $lang]);
+    } catch (Exception $e) { /* column not created yet */ }
+}
+
+function userLang(int $userId): string {
+    try {
+        $stmt = getDB()->prepare("SELECT lang FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $lang = $stmt->fetchColumn();
+        return in_array($lang, ['fr', 'ht'], true) ? $lang : 'fr';
+    } catch (Exception $e) {
+        return 'fr';
+    }
 }
 
 function requireAdmin(): array {
