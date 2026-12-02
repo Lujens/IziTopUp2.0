@@ -48,32 +48,28 @@ const GUIDES: Array<{ match: string[]; guide: RedeemGuide }> = [
     match: ["free-fire", "freefire", "free fire"],
     guide: {
       game: "Free Fire",
-      url: "https://reward.ff.garena.com",
-      urlLabel: { fr: "Ouvrir le site Garena Rewards", ht: "Louvri sit Garena Rewards" },
+      url: "https://pagostore.garena.com/?channel=250000",
+      urlLabel: { fr: "Ouvrir le centre de recharge Garena", ht: "Louvri sant rechaj Garena a" },
       steps: [
         {
           fr: "Copie ton code avec le bouton « Copier ».",
           ht: "Kopye kòd ou a ak bouton « Kopye » a.",
         },
         {
-          fr: "Ton compte Free Fire doit être lié (les comptes invités ne peuvent pas utiliser de code) : dans le jeu, Paramètres > Compte, lie-le à Google, Facebook, Apple ID, X, VK ou Huawei ID.",
-          ht: "Kont Free Fire ou dwe konekte (kont envite pa ka itilize kòd) : nan jwèt la, Paramèt > Kont, konekte l ak Google, Facebook, Apple ID, X, VK oswa Huawei ID.",
+          fr: "Ouvre le centre de recharge officiel Garena (bouton ci-dessous) et vérifie que Free Fire est sélectionné.",
+          ht: "Louvri sant rechaj ofisyèl Garena a (bouton anba a) epi verifye Free Fire chwazi.",
         },
         {
-          fr: "Ouvre le site officiel Garena Rewards (bouton ci-dessous) et connecte-toi avec le même compte que celui lié au jeu.",
-          ht: "Louvri sit ofisyèl Garena Rewards la (bouton anba a) epi konekte ak menm kont ki konekte ak jwèt la.",
+          fr: "À l'étape 1 « Ingresar », entre ton ID de joueur Free Fire (sur ton profil dans le jeu) et touche « Iniciar Sesión ».",
+          ht: "Nan etap 1 « Ingresar », mete ID jwè Free Fire ou (sou pwofil ou nan jwèt la) epi peze « Iniciar Sesión ».",
         },
         {
-          fr: "Vérifie que ton pseudo et ta région s'affichent correctement.",
-          ht: "Verifye non jwè ou ak rejyon ou parèt kòrèkteman.",
+          fr: "À l'étape 2, choisis l'onglet « Canjear Código » (carte prépayée Garena), colle ton code et valide.",
+          ht: "Nan etap 2, chwazi onglè « Canjear Código » (kat prepeye Garena), kole kòd ou a epi valide.",
         },
         {
-          fr: "Colle le code (lettres majuscules et chiffres, sans espace) puis clique sur « Confirm ».",
-          ht: "Kole kòd la (lèt majiskil ak chif, san espas) epi klike sou « Confirm ».",
-        },
-        {
-          fr: "Ouvre le jeu et regarde l'onglet Mail : les diamants arrivent en quelques minutes (parfois jusqu'à 24 h).",
-          ht: "Louvri jwèt la epi gade nan Mail : dyaman yo rive nan kèk minit (pafwa jiska 24 è).",
+          fr: "Les diamants arrivent sur ton compte Free Fire en quelques minutes.",
+          ht: "Dyaman yo rive sou kont Free Fire ou nan kèk minit.",
         },
       ],
     },

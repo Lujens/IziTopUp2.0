@@ -166,8 +166,8 @@ function emailButton(string $href, string $label): string {
 }
 
 /**
- * Wrap a body in the branded layout. Everything sits on white: the page, the card and the logo
- * (which has its own white background baked in, so no dark mode can show through behind it).
+ * Wrap a body in the branded layout: a gaming-pattern header image (public/email-header.png, made
+ * from the logo on a white panel, so dark mode can't recolor it) over a white card on a white page.
  * The color-scheme tags ask mail apps not to switch the email to dark mode.
  */
 function emailTemplate(string $body, string $preheader = '', string $lang = 'fr'): string {
@@ -197,10 +197,10 @@ function emailTemplate(string $body, string $preheader = '', string $lang = 'fr'
   <div style='display:none;max-height:0;overflow:hidden;opacity:0'>{$pre}</div>
   <table role='presentation' class='bg' width='100%' cellpadding='0' cellspacing='0' border='0' bgcolor='#ffffff' style='background:#ffffff'><tr><td align='center' style='padding:24px 12px'>
     <table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='max-width:560px'>
-      <tr><td bgcolor='#ffffff' style='padding:0 0 12px;background:#ffffff' align='left'>
-        <a href='{$app}' style='text-decoration:none'><img src='{$app}/IziTopUp-logo-email.png' alt='IziTopUp' width='86' height='72' style='display:block;width:86px;height:72px;border:0;background:#ffffff'></a>
+      <tr><td style='padding:0;line-height:0'>
+        <a href='{$app}' style='text-decoration:none'><img src='{$app}/email-header.png' alt='IziTopUp' width='560' style='display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:24px 24px 0 0'></a>
       </td></tr>
-      <tr><td class='card' bgcolor='#ffffff' style='background:#ffffff;border:1px solid #E9E9EE;border-top:6px solid #673CE8;border-radius:24px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#111115'>
+      <tr><td class='card' bgcolor='#ffffff' style='background:#ffffff;border:1px solid #E9E9EE;border-top:none;border-radius:0 0 24px 24px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#111115'>
         {$body}
       </td></tr>
       <tr><td class='muted' style='padding:24px 8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#686870' align='center'>
