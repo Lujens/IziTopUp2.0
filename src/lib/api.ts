@@ -351,6 +351,17 @@ export const api = {
         body: { code_id: codeId },
         auth: true,
       }),
+    updatePackage: (body: {
+      package_id: number | string;
+      price_htg: number;
+      price_usd: number;
+      is_active: boolean;
+    }) =>
+      apiRequest<unknown>("/admin/index.php?action=update-package", {
+        method: "POST",
+        body,
+        auth: true,
+      }),
     logs: (filter: string) =>
       apiRequest<{ logs: AdminLog[] }>(
         `/admin/index.php?action=logs&filter=${encodeURIComponent(filter)}`,

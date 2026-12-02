@@ -3,8 +3,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/password-input";
 
 export const Route = createFileRoute("/reinitialiser")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -61,9 +61,9 @@ function ResetPasswordPage() {
         >
           <div className="space-y-2">
             <Label htmlFor="password">Mot de passe</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
+              autoComplete="new-password"
               required
               minLength={8}
               value={password}

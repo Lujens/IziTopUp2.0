@@ -125,7 +125,7 @@ function AdminPage() {
           <Dashboard />
         </TabsContent>
         <TabsContent value="stock" className="mt-6">
-          <Stock />
+          <Stock isAdmin={role === "admin"} />
         </TabsContent>
         <TabsContent value="orders" className="mt-6">
           <Orders />
@@ -257,7 +257,7 @@ function stockTone(available: number) {
   return "bg-success/15 text-success";
 }
 
-function Stock() {
+function Stock({ isAdmin }: { isAdmin: boolean }) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["admin", "inventory"],
     queryFn: () => api.admin.inventory(),
@@ -334,7 +334,7 @@ function Stock() {
                         <ChevronDown className="h-4 w-4 shrink-0" />
                       )}
                     </button>
-                    {isOpen && <RefillPanel pkg={pkg} />}
+                    {isOpen && <RefillPanel pkg={pkg} isAdmin={isAdmin} />}
                   </div>
                 );
               })}
@@ -346,7 +346,7 @@ function Stock() {
   );
 }
 
-function RefillPanel({ pkg }: { pkg: AdminPackageStock }) {
+function RefillPanel({ pkg, isAdmin }: { pkg: AdminPackageStock; isAdmin: boolean }) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const lines = useMemo(
@@ -393,6 +393,7 @@ function RefillPanel({ pkg }: { pkg: AdminPackageStock }) {
 
   return (
     <div className="space-y-4 border-t border-border p-3 sm:p-4">
+      {isAdmin && <PriceEditor pkg={pkg} onSaved={refresh} />}
       <div className="space-y-2">
         <Textarea
           value={text}
@@ -465,6 +466,89 @@ function RefillPanel({ pkg }: { pkg: AdminPackageStock }) {
           )}
         </ul>
       </div>
+    </div>
+  );
+}
+
+function PriceEditor({ pkg, onSaved }: { pkg: AdminPackageStock; onSaved: () => void }) {
+  const [htg, setHtg] = useState(String(toNumber(pkg.price_htg)));
+  const [usd, setUsd] = useState(String(toNumber(pkg.price_usd)));
+  const [active, setActive] = useState(toNumber(pkg.is_active) === 1);
+
+  const changed =
+    toNumber(htg) !== toNumber(pkg.price_htg) ||
+    toNumber(usd) !== toNumber(pkg.price_usd) ||
+    active !== (toNumber(pkg.is_active) === 1);
+  const rate = toNumber(usd) > 0 ? toNumber(htg) / toNumber(usd) : 0;
+
+  const save = useMutation({
+    mutationFn: () =>
+      api.admin.updatePackage({
+        package_id: pkg.package_id,
+        price_htg: toNumber(htg),
+        price_usd: toNumber(usd),
+        is_active: active,
+      }),
+    onSuccess: () => {
+      toast.success(`Prix de ${pkg.product_name} · ${pkg.label} mis à jour`);
+      onSaved();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Échec"),
+  });
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-3">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Prix</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+        <label className="space-y-1 text-xs font-semibold">
+          <span>Prix MonCash (HTG)</span>
+          <Input
+            inputMode="decimal"
+            value={htg}
+            onChange={(e) => setHtg(e.target.value)}
+            className="h-10 rounded-lg"
+          />
+        </label>
+        <label className="space-y-1 text-xs font-semibold">
+          <span>Prix affiché (USD)</span>
+          <Input
+            inputMode="decimal"
+            value={usd}
+            onChange={(e) => setUsd(e.target.value)}
+            className="h-10 rounded-lg"
+          />
+        </label>
+        <label className="flex h-10 items-center gap-2 text-xs font-semibold">
+          <input
+            type="checkbox"
+            checked={active}
+            onChange={(e) => setActive(e.target.checked)}
+            className="h-4 w-4 accent-[var(--primary)]"
+          />
+          En vente
+        </label>
+        <Button
+          className="h-10 rounded-lg font-bold"
+          disabled={!changed || save.isPending || toNumber(htg) <= 0 || toNumber(usd) <= 0}
+          onClick={() => {
+            if (!active && toNumber(pkg.is_active) === 1) {
+              if (
+                !window.confirm(
+                  "Retirer ce package de la vente ? Il ne sera plus visible sur le site.",
+                )
+              )
+                return;
+            }
+            save.mutate();
+          }}
+        >
+          {save.isPending ? "…" : "Enregistrer"}
+        </Button>
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">
+        {rate > 0 ? `Taux implicite : 1 USD ≈ ${rate.toFixed(0)} HTG. ` : ""}
+        Les commandes déjà passées gardent leur prix.
+      </p>
     </div>
   );
 }
@@ -674,6 +758,7 @@ const ACTION_LABEL: Record<string, string> = {
   code_auto_delivered: "Code livré",
   code_delivered: "Code livré",
   codes_added: "Codes ajoutés au stock",
+  package_updated: "Prix / mise en vente modifiés",
   code_invalidated: "Code retiré du stock",
   delivery_failed_no_stock: "Livraison impossible : stock vide",
   auto_delivery_error: "Erreur de livraison",
@@ -708,6 +793,13 @@ function summarize(log: AdminLog): string {
     if (d["order_number"]) parts.push(String(d["order_number"]));
     else if (d["order_id"]) parts.push(`commande #${String(d["order_id"])}`);
     if (d["method"]) parts.push(String(d["method"]));
+    const from = d["from"] as { htg?: number } | undefined;
+    const to = d["to"] as { htg?: number; active?: number } | undefined;
+    if (from && to) {
+      parts.push(
+        `${String(from.htg)} → ${String(to.htg)} HTG${to.active === 0 ? " · retiré de la vente" : ""}`,
+      );
+    }
     if (d["error"]) parts.push(String(d["error"]));
     return parts.join(" · ");
   } catch {

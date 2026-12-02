@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NOINDEX } from "@/lib/seo";
+import { PasswordInput } from "@/components/password-input";
 
 export const Route = createFileRoute("/connexion")({
   head: () => ({
@@ -78,9 +79,9 @@ function LoginPage() {
               Oublié ?
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+            autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}

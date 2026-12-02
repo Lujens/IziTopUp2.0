@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NOINDEX } from "@/lib/seo";
+import { PasswordInput } from "@/components/password-input";
 
 export const Route = createFileRoute("/inscription")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -124,9 +125,9 @@ function RegisterPage() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Mot de passe</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
+            autoComplete="new-password"
             required
             minLength={8}
             value={form.password}

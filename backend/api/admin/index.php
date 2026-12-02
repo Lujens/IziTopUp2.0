@@ -15,6 +15,7 @@ match($action) {
     'codes'           => adminCodes(),
     'add-codes'       => adminAddCodes($staff),
     'invalidate-code' => adminInvalidateCode($staff),
+    'update-package'  => adminUpdatePackage($staff, $isAdmin),
     'logs'            => adminLogs(),
     default           => error('Route pa jwenn', 404)
 };
@@ -227,6 +228,50 @@ function adminInvalidateCode(array $staff): void {
     if ($stmt->rowCount() !== 1) error('Code introuvable ou déjà vendu');
     logAction((int)$staff['user_id'], 'code_invalidated', ['code_id' => $id]);
     success('Code retiré du stock');
+}
+
+// ── PRICES ──
+/**
+ * Change a package's prices and/or whether it is on sale. Admin only.
+ * price_htg is what MonCash charges; price_usd is the dollar price shown on the site (and used
+ * for card payments and promo codes). Existing orders keep the price they were created with.
+ */
+function adminUpdatePackage(array $staff, bool $isAdmin): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') error('Metòd pa pèmèt', 405);
+    if (!$isAdmin) error('Seul un administrateur peut changer les prix', 403);
+
+    $data      = getInput();
+    $packageId = (int)($data['package_id'] ?? 0);
+    $priceHtg  = round((float)($data['price_htg'] ?? 0), 2);
+    $priceUsd  = round((float)($data['price_usd'] ?? 0), 2);
+    $isActive  = !empty($data['is_active']) ? 1 : 0;
+
+    if (!$packageId) error('Package obligatwa');
+    if ($priceHtg < 1 || $priceHtg > 1000000) error('Prix en HTG invalide');
+    if ($priceUsd < 0.01 || $priceUsd > 10000) error('Prix en USD invalide');
+
+    $db   = getDB();
+    $stmt = $db->prepare("SELECT pkg.*, pr.name AS product_name FROM packages pkg JOIN products pr ON pr.id = pkg.product_id WHERE pkg.id = ?");
+    $stmt->execute([$packageId]);
+    $pkg = $stmt->fetch();
+    if (!$pkg) error('Package introuvable', 404);
+
+    $db->prepare("UPDATE packages SET price_htg = ?, price_usd = ?, is_active = ? WHERE id = ?")
+       ->execute([$priceHtg, $priceUsd, $isActive, $packageId]);
+
+    logAction((int)$staff['user_id'], 'package_updated', [
+        'package_id' => $packageId,
+        'package'    => $pkg['product_name'] . ' · ' . $pkg['label'],
+        'from'       => ['htg' => (float)$pkg['price_htg'], 'usd' => (float)$pkg['price_usd'], 'active' => (int)$pkg['is_active']],
+        'to'         => ['htg' => $priceHtg, 'usd' => $priceUsd, 'active' => $isActive],
+    ]);
+
+    success('Package mis à jour', [
+        'package_id' => $packageId,
+        'price_htg'  => $priceHtg,
+        'price_usd'  => $priceUsd,
+        'is_active'  => $isActive,
+    ]);
 }
 
 // ── ACTIVITY ──
