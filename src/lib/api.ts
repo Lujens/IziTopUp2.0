@@ -188,6 +188,74 @@ export type Wallet = {
   transactions?: WalletTransaction[];
 };
 
+export type AdminStats = {
+  orders_today: number;
+  paid_today: number;
+  paid_7d: number;
+  pending: number;
+  failed_7d: number;
+  undelivered: number;
+  signups_7d: number;
+  users_total: number;
+  low_stock: number;
+  is_admin: boolean;
+  revenue_today_htg?: number;
+  revenue_month_htg?: number;
+  revenue_total_htg?: number;
+};
+
+export type AdminOrder = {
+  id: number | string;
+  order_number: string;
+  created_at: string;
+  game_uid?: string | null;
+  price_usd: string | number;
+  price_htg: string | number;
+  payment_method: string;
+  payment_status: string;
+  delivery_status: string;
+  coupon_code?: string | null;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  product_name?: string;
+  package_label?: string;
+  provider_ref?: string | null;
+  delivered_code?: string | null;
+};
+
+export type AdminPackageStock = {
+  package_id: number | string;
+  label: string;
+  price_htg: string | number;
+  price_usd: string | number;
+  is_active: number | string;
+  product_id: number | string;
+  product_name: string;
+  slug: string;
+  available: number | string;
+  sold: number | string;
+  invalid: number | string;
+  last_added: string | null;
+};
+
+export type AdminCode = {
+  id: number | string;
+  code_masked: string;
+  status: "available" | "sold" | "invalid";
+  added_at: string;
+  sold_at: string | null;
+  order_number: string | null;
+};
+
+export type AdminLog = {
+  id: number | string;
+  action: string;
+  details: string | null;
+  created_at: string;
+  email: string | null;
+};
+
 export type PaymentMethod = "moncash" | "natcash" | "card" | "wallet";
 
 /* ---------------- Endpoints ---------------- */
@@ -252,6 +320,40 @@ export const api = {
         `/payments/index.php?action=verify${orderId ? `&order_id=${orderId}` : ""}${
           transactionId ? `&transaction_id=${encodeURIComponent(transactionId)}` : ""
         }`,
+        { auth: true },
+      ),
+  },
+  admin: {
+    stats: () => apiRequest<AdminStats>("/admin/index.php?action=stats", { auth: true }),
+    orders: (f: { status?: string; method?: string; q?: string; page?: number }) =>
+      apiRequest<{ orders: AdminOrder[]; page: number; has_more: boolean }>(
+        `/admin/index.php?action=orders&status=${f.status ?? "all"}&method=${f.method ?? "all"}&page=${
+          f.page ?? 1
+        }&q=${encodeURIComponent(f.q ?? "")}`,
+        { auth: true },
+      ),
+    inventory: () =>
+      apiRequest<{ packages: AdminPackageStock[] }>("/admin/index.php?action=inventory", {
+        auth: true,
+      }),
+    codes: (packageId: number | string) =>
+      apiRequest<{ codes: AdminCode[] }>(`/admin/index.php?action=codes&package_id=${packageId}`, {
+        auth: true,
+      }),
+    addCodes: (body: { package_id: number | string; codes: string }) =>
+      apiRequest<{ added: number; duplicates: number; duplicate_hints: string[] }>(
+        "/admin/index.php?action=add-codes",
+        { method: "POST", body, auth: true },
+      ),
+    invalidateCode: (codeId: number | string) =>
+      apiRequest<unknown>("/admin/index.php?action=invalidate-code", {
+        method: "POST",
+        body: { code_id: codeId },
+        auth: true,
+      }),
+    logs: (filter: string) =>
+      apiRequest<{ logs: AdminLog[] }>(
+        `/admin/index.php?action=logs&filter=${encodeURIComponent(filter)}`,
         { auth: true },
       ),
   },

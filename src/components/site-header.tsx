@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, User, Wallet, X } from "lucide-react";
+import { Menu, ShieldCheck, User, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -29,7 +29,8 @@ function LangToggle() {
 
 export function SiteHeader() {
   const { t } = useI18n();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
+  const isStaff = ["admin", "staff"].includes(String(user?.["role"] ?? ""));
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -71,6 +72,14 @@ export function SiteHeader() {
           </div>
           {isAuthenticated ? (
             <div className="hidden items-center gap-2 md:flex">
+              {isStaff && (
+                <Button asChild variant="ghost" size="sm" className="rounded-full font-semibold">
+                  <Link to="/admin">
+                    <ShieldCheck className="mr-1.5 h-4 w-4" />
+                    Admin
+                  </Link>
+                </Button>
+              )}
               <Button asChild variant="ghost" size="sm" className="rounded-full font-semibold">
                 <Link to="/compte">
                   <Wallet className="mr-1.5 h-4 w-4" />
@@ -125,6 +134,15 @@ export function SiteHeader() {
             ))}
             {isAuthenticated ? (
               <>
+                {isStaff && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-3 py-3 text-base font-semibold hover:bg-muted"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   to="/compte"
                   onClick={() => setOpen(false)}
