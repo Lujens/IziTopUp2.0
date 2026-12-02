@@ -83,7 +83,7 @@ function createOrder(): void {
     }
 
     $finalPriceUsd = round($pkg['price_usd'] - $discount - $walletUsed, 2);
-    $finalPriceHtg = round($pkg['price_htg'] - ($discount * 130) - ($walletUsed * 130), 2);
+    $finalPriceHtg = round($pkg['price_htg'] - ($discount * htgPerUsd()) - ($walletUsed * htgPerUsd()), 2);
 
     // Points earned on the amount actually paid (see pointsForHtg)
     $pointsEarned = pointsForHtg($finalPriceHtg);
@@ -146,7 +146,7 @@ function createWalletOrder(array $auth, array $pkg, int $packageId, string $game
     $db        = getDB();
     $userId    = (int)$auth['user_id'];
     $amountUsd = round((float)$pkg['price_usd'] - $discount, 2);
-    $amountHtg = round((float)$pkg['price_htg'] - ($discount * 130), 2);
+    $amountHtg = round((float)$pkg['price_htg'] - ($discount * htgPerUsd()), 2);
     if ($amountUsd <= 0) error('Montan pa valid');
 
     $orderNumber = generateOrderNumber();

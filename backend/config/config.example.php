@@ -33,6 +33,9 @@ define('POINTS_TO_HTG_RATE',        1);
 define('POINTS_PER_REFERRAL',       50);  // points to the referrer on a friend's first delivered order
 define('POINTS_PER_DOLLAR',         10);  // no longer used (replaced by POINTS_EARN_HTG_PER_POINT)
 
+// Gourdes per US dollar (promo discounts, wallet credit). Package prices are set in the admin portal.
+define('HTG_PER_USD', 160);
+
 define('MONCASH_CLIENT_ID', '');
 define('MONCASH_SECRET',    '');
 define('MONCASH_MODE',      'live');  // 'live' or 'sandbox' (sandbox uses sandbox.moncashbutton.digicelgroup.com)

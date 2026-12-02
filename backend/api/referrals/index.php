@@ -106,7 +106,7 @@ function redeemPoints(): void {
     if ($user['points'] < $points) error('Pa gen ase pwen');
 
     $htgValue = round($points * POINTS_TO_HTG_RATE, 2);
-    $usdValue = round($htgValue / 130, 2);
+    $usdValue = round($htgValue / htgPerUsd(), 2);
 
     $db->prepare("UPDATE users SET points = points - ?, wallet_balance = wallet_balance + ? WHERE id=?")
        ->execute([$points, $usdValue, $auth['user_id']]);

@@ -86,6 +86,13 @@ function requireAuth(): array {
     return $user;
 }
 
+// ── EXCHANGE RATE ──
+// Gourdes per US dollar, used to convert promo discounts and wallet credit between USD and HTG.
+// Set HTG_PER_USD in config.php when the rate moves; package prices are set per package in the admin.
+function htgPerUsd(): float {
+    return defined('HTG_PER_USD') && (float)HTG_PER_USD > 0 ? (float)HTG_PER_USD : 160.0;
+}
+
 // ── LANGUAGE ──
 // The website adds ?lang=fr|ht (its FR/HT toggle) to every API call. We remember it on the user
 // so emails sent later without a browser (e.g. code delivery after MonCash) use that language.
