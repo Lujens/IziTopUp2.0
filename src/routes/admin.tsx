@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import type { AdminLog, AdminOrder, AdminPackageStock } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatHTG, formatUSD, toNumber } from "@/lib/format";
+import { formatHTG, toNumber } from "@/lib/format";
 import { NOINDEX } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -472,21 +472,16 @@ function RefillPanel({ pkg, isAdmin }: { pkg: AdminPackageStock; isAdmin: boolea
 
 function PriceEditor({ pkg, onSaved }: { pkg: AdminPackageStock; onSaved: () => void }) {
   const [htg, setHtg] = useState(String(toNumber(pkg.price_htg)));
-  const [usd, setUsd] = useState(String(toNumber(pkg.price_usd)));
   const [active, setActive] = useState(toNumber(pkg.is_active) === 1);
 
   const changed =
-    toNumber(htg) !== toNumber(pkg.price_htg) ||
-    toNumber(usd) !== toNumber(pkg.price_usd) ||
-    active !== (toNumber(pkg.is_active) === 1);
-  const rate = toNumber(usd) > 0 ? toNumber(htg) / toNumber(usd) : 0;
+    toNumber(htg) !== toNumber(pkg.price_htg) || active !== (toNumber(pkg.is_active) === 1);
 
   const save = useMutation({
     mutationFn: () =>
       api.admin.updatePackage({
         package_id: pkg.package_id,
         price_htg: toNumber(htg),
-        price_usd: toNumber(usd),
         is_active: active,
       }),
     onSuccess: () => {
@@ -499,22 +494,13 @@ function PriceEditor({ pkg, onSaved }: { pkg: AdminPackageStock; onSaved: () => 
   return (
     <div className="rounded-xl border border-border bg-background p-3">
       <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Prix</p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
         <label className="space-y-1 text-xs font-semibold">
-          <span>Prix MonCash (HTG)</span>
+          <span>Prix (HTG)</span>
           <Input
             inputMode="decimal"
             value={htg}
             onChange={(e) => setHtg(e.target.value)}
-            className="h-10 rounded-lg"
-          />
-        </label>
-        <label className="space-y-1 text-xs font-semibold">
-          <span>Prix affiché (USD)</span>
-          <Input
-            inputMode="decimal"
-            value={usd}
-            onChange={(e) => setUsd(e.target.value)}
             className="h-10 rounded-lg"
           />
         </label>
@@ -529,7 +515,7 @@ function PriceEditor({ pkg, onSaved }: { pkg: AdminPackageStock; onSaved: () => 
         </label>
         <Button
           className="h-10 rounded-lg font-bold"
-          disabled={!changed || save.isPending || toNumber(htg) <= 0 || toNumber(usd) <= 0}
+          disabled={!changed || save.isPending || toNumber(htg) <= 0}
           onClick={() => {
             if (!active && toNumber(pkg.is_active) === 1) {
               if (
@@ -546,7 +532,6 @@ function PriceEditor({ pkg, onSaved }: { pkg: AdminPackageStock; onSaved: () => 
         </Button>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        {rate > 0 ? `Taux implicite : 1 USD ≈ ${rate.toFixed(0)} HTG. ` : ""}
         Les commandes déjà passées gardent leur prix.
       </p>
     </div>
@@ -710,7 +695,7 @@ function OrderRow({ order: o }: { order: AdminOrder }) {
             value={`${o.first_name ?? ""} ${o.last_name ?? ""} · ${o.email ?? ""}`}
           />
           <Detail label="ID joueur" value={o.game_uid || "—"} />
-          <Detail label="Montant" value={`${formatHTG(o.price_htg)} · ${formatUSD(o.price_usd)}`} />
+          <Detail label="Montant" value={formatHTG(o.price_htg)} />
           <Detail label="Paiement" value={o.payment_method.toUpperCase()} />
           <Detail label="Référence paiement" value={o.provider_ref || "—"} copy />
           <Detail

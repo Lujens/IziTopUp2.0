@@ -5,7 +5,7 @@ import { Copy, Gift, ShoppingBag, Sparkles, Wallet as WalletIcon } from "lucide-
 import { toast } from "sonner";
 import { api, unwrapList } from "@/lib/api";
 import type { Order, ReferralStats, Wallet, WalletTransaction } from "@/lib/api";
-import { formatDate, formatHTG, formatUSD, initialsOf, toNumber } from "@/lib/format";
+import { formatDate, formatHTG, initialsOf, toNumber } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -235,7 +235,7 @@ function AccountPage() {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="font-extrabold">{formatUSD(order.price_usd)}</p>
+                    <p className="font-extrabold">{formatHTG(order.price_htg)}</p>
                     <p className="text-xs font-semibold uppercase text-muted-foreground">
                       {order.payment_status ?? order.status ?? "—"}
                     </p>

@@ -7,13 +7,6 @@ export function toNumber(value: unknown): number {
   return 0;
 }
 
-export function formatUSD(value: unknown): string {
-  return `$${toNumber(value).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 export function formatHTG(value: unknown): string {
   return `${toNumber(value).toLocaleString("fr-FR", { maximumFractionDigits: 0 })} HTG`;
 }

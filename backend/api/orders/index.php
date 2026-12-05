@@ -46,7 +46,11 @@ function createOrder(): void {
     $stockStmt->execute([$packageId]);
     if ($stockStmt->fetch()['cnt'] < 1) error('Stock fini pou pwodwi sa a — eseye pita');
 
-    // Coupon
+    // Everything is priced and paid in gourdes (HTG). price_usd is only kept, derived from the
+    // HTG price, for a future card payment option.
+    $priceHtg = (float)$pkg['price_htg'];
+
+    // Coupon (percent of the HTG price, or a fixed amount in HTG)
     $discount = 0;
     $couponId = null;
     if ($couponCode) {
@@ -60,9 +64,8 @@ function createOrder(): void {
         $coupon = $cStmt->fetch();
         if ($coupon) {
             $couponId = $coupon['id'];
-            $priceUsd = $pkg['price_usd'];
-            if ($coupon['type'] === 'percent') $discount = round($priceUsd * $coupon['value'] / 100, 2);
-            else $discount = min($coupon['value'], $priceUsd);
+            if ($coupon['type'] === 'percent') $discount = round($priceHtg * $coupon['value'] / 100, 2);
+            else $discount = min((float)$coupon['value'], $priceHtg);
         }
     }
 
@@ -72,18 +75,18 @@ function createOrder(): void {
         return;
     }
 
-    // Wallet deduction
+    // Wallet deduction (balance is in HTG)
     $walletUsed = 0;
     if ($useWallet) {
         $uStmt = $db->prepare("SELECT wallet_balance FROM users WHERE id = ?");
         $uStmt->execute([$auth['user_id']]);
         $walletBal = (float)$uStmt->fetch()['wallet_balance'];
-        $remaining = $pkg['price_usd'] - $discount;
+        $remaining = $priceHtg - $discount;
         $walletUsed = min($walletBal, $remaining);
     }
 
-    $finalPriceUsd = round($pkg['price_usd'] - $discount - $walletUsed, 2);
-    $finalPriceHtg = round($pkg['price_htg'] - ($discount * htgPerUsd()) - ($walletUsed * htgPerUsd()), 2);
+    $finalPriceHtg = round($priceHtg - $discount - $walletUsed, 2);
+    $finalPriceUsd = round($finalPriceHtg / htgPerUsd(), 2);
 
     // Points earned on the amount actually paid (see pointsForHtg)
     $pointsEarned = pointsForHtg($finalPriceHtg);
@@ -145,16 +148,17 @@ function pointsForHtg(float $htg): int {
 function createWalletOrder(array $auth, array $pkg, int $packageId, string $gameUid, string $couponCode, $couponId, float $discount): void {
     $db        = getDB();
     $userId    = (int)$auth['user_id'];
-    $amountUsd = round((float)$pkg['price_usd'] - $discount, 2);
-    $amountHtg = round((float)$pkg['price_htg'] - ($discount * htgPerUsd()), 2);
-    if ($amountUsd <= 0) error('Montan pa valid');
+    // Wallet balance, prices and discounts are all in HTG.
+    $amountHtg = round((float)$pkg['price_htg'] - $discount, 2);
+    $amountUsd = round($amountHtg / htgPerUsd(), 2);
+    if ($amountHtg <= 0) error('Montan pa valid');
 
     $orderNumber = generateOrderNumber();
     $db->beginTransaction();
     try {
         // Conditional update: two simultaneous orders can never spend the same balance twice.
         $debit = $db->prepare("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?");
-        $debit->execute([$amountUsd, $userId, $amountUsd]);
+        $debit->execute([$amountHtg, $userId, $amountHtg]);
         if ($debit->rowCount() !== 1) {
             $db->rollBack();
             error('Balans bous ou pa ase pou kòmand sa a', 402);
@@ -167,12 +171,12 @@ function createWalletOrder(array $auth, array $pkg, int $packageId, string $game
             VALUES (?,?,?,?,?,?,?,?,?,?,?)
         ")->execute([
             $orderNumber, $userId, $packageId, $gameUid, $amountUsd, $amountHtg,
-            'wallet', 0, $amountUsd, $couponCode ?: null, $discount,
+            'wallet', 0, $amountHtg, $couponCode ?: null, $discount,
         ]);
         $orderId = (int)$db->lastInsertId();
 
         $db->prepare("INSERT INTO wallet_transactions (user_id, type, amount, description, order_id) VALUES (?,?,?,?,?)")
-           ->execute([$userId, 'debit', $amountUsd, "Peman kòmand #{$orderNumber}", $orderId]);
+           ->execute([$userId, 'debit', $amountHtg, "Peman kòmand #{$orderNumber}", $orderId]);
         $db->prepare("INSERT INTO payments (order_id, provider, amount_htg) VALUES (?,?,?)")
            ->execute([$orderId, 'wallet', $amountHtg]);
         if ($couponId) {
@@ -188,12 +192,12 @@ function createWalletOrder(array $auth, array $pkg, int $packageId, string $game
     logAction($userId, 'order_created', ['order_id' => $orderId, 'order_number' => $orderNumber, 'method' => 'wallet']);
 
     // Paid from the wallet: confirm and deliver now.
-    confirmPayment($orderId, 'wallet-' . $orderNumber, json_encode(['wallet_used' => $amountUsd]));
+    confirmPayment($orderId, 'wallet-' . $orderNumber, json_encode(['wallet_used_htg' => $amountHtg]));
 
     $stmt = $db->prepare("SELECT delivery_status FROM orders WHERE id = ?");
     $stmt->execute([$orderId]);
     if ($stmt->fetchColumn() !== 'delivered') {
-        refundWalletOrder($orderId, $userId, $amountUsd, $orderNumber);
+        refundWalletOrder($orderId, $userId, $amountHtg, $orderNumber);
         error('Kòd sa a pa disponib kounye a — nou remèt lajan an nan bous ou', 409);
     }
 
@@ -207,13 +211,13 @@ function createWalletOrder(array $auth, array $pkg, int $packageId, string $game
     ], 201);
 }
 
-function refundWalletOrder(int $orderId, int $userId, float $amountUsd, string $orderNumber): void {
+function refundWalletOrder(int $orderId, int $userId, float $amountHtg, string $orderNumber): void {
     $db = getDB();
     $db->beginTransaction();
     try {
-        $db->prepare("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?")->execute([$amountUsd, $userId]);
+        $db->prepare("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?")->execute([$amountHtg, $userId]);
         $db->prepare("INSERT INTO wallet_transactions (user_id, type, amount, description, order_id) VALUES (?,?,?,?,?)")
-           ->execute([$userId, 'credit', $amountUsd, "Ranbousman kòmand #{$orderNumber}", $orderId]);
+           ->execute([$userId, 'credit', $amountHtg, "Ranbousman kòmand #{$orderNumber}", $orderId]);
         $db->prepare("UPDATE orders SET payment_status='refunded' WHERE id=?")->execute([$orderId]);
         $db->prepare("UPDATE payments SET status='failed' WHERE order_id=?")->execute([$orderId]);
         $db->commit();

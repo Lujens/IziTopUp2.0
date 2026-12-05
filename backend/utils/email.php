@@ -261,7 +261,7 @@ function emailWelcome(string $email, string $name, string $lang = 'fr'): void {
 
 function emailOrderConfirm(string $email, string $name, array $order, string $lang = 'fr'): void {
     $product = trim($order['product_name'] . ' · ' . ($order['package_label'] ?? ''), ' ·');
-    $total   = '$' . $order['price_usd'] . ' · ' . $order['price_htg'] . ' HTG';
+    $total   = number_format((float)$order['price_htg'], 0, ',', ' ') . ' HTG';
     $body = emailHeading(e(tr($lang, 'Commande confirmée', 'Kòmand ou konfime')))
         . emailParagraph(e(tr($lang, "Merci {$name} ! Nous avons bien reçu ta commande.", "Mèsi {$name}! Nou resevwa kòmand ou.")))
         . emailDetails([

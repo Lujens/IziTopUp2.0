@@ -232,9 +232,9 @@ function adminInvalidateCode(array $staff): void {
 
 // ── PRICES ──
 /**
- * Change a package's prices and/or whether it is on sale. Admin only.
- * price_htg is what MonCash charges; price_usd is the dollar price shown on the site (and used
- * for card payments and promo codes). Existing orders keep the price they were created with.
+ * Change a package's price (in HTG) and/or whether it is on sale. Admin only.
+ * The site sells in gourdes only; price_usd is derived from HTG_PER_USD and kept for a future
+ * card option. Existing orders keep the price they were created with.
  */
 function adminUpdatePackage(array $staff, bool $isAdmin): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') error('Metòd pa pèmèt', 405);
@@ -243,12 +243,12 @@ function adminUpdatePackage(array $staff, bool $isAdmin): void {
     $data      = getInput();
     $packageId = (int)($data['package_id'] ?? 0);
     $priceHtg  = round((float)($data['price_htg'] ?? 0), 2);
-    $priceUsd  = round((float)($data['price_usd'] ?? 0), 2);
     $isActive  = !empty($data['is_active']) ? 1 : 0;
 
     if (!$packageId) error('Package obligatwa');
     if ($priceHtg < 1 || $priceHtg > 1000000) error('Prix en HTG invalide');
-    if ($priceUsd < 0.01 || $priceUsd > 10000) error('Prix en USD invalide');
+
+    $priceUsd = round($priceHtg / htgPerUsd(), 2);
 
     $db   = getDB();
     $stmt = $db->prepare("SELECT pkg.*, pr.name AS product_name FROM packages pkg JOIN products pr ON pr.id = pkg.product_id WHERE pkg.id = ?");
@@ -262,8 +262,8 @@ function adminUpdatePackage(array $staff, bool $isAdmin): void {
     logAction((int)$staff['user_id'], 'package_updated', [
         'package_id' => $packageId,
         'package'    => $pkg['product_name'] . ' · ' . $pkg['label'],
-        'from'       => ['htg' => (float)$pkg['price_htg'], 'usd' => (float)$pkg['price_usd'], 'active' => (int)$pkg['is_active']],
-        'to'         => ['htg' => $priceHtg, 'usd' => $priceUsd, 'active' => $isActive],
+        'from'       => ['htg' => (float)$pkg['price_htg'], 'active' => (int)$pkg['is_active']],
+        'to'         => ['htg' => $priceHtg, 'active' => $isActive],
     ]);
 
     success('Package mis à jour', [

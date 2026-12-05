@@ -105,19 +105,19 @@ function redeemPoints(): void {
 
     if ($user['points'] < $points) error('Pa gen ase pwen');
 
+    // The wallet is in HTG: points convert straight into gourdes of credit.
     $htgValue = round($points * POINTS_TO_HTG_RATE, 2);
-    $usdValue = round($htgValue / htgPerUsd(), 2);
 
     $db->prepare("UPDATE users SET points = points - ?, wallet_balance = wallet_balance + ? WHERE id=?")
-       ->execute([$points, $usdValue, $auth['user_id']]);
+       ->execute([$points, $htgValue, $auth['user_id']]);
     $db->prepare("INSERT INTO wallet_transactions (user_id, type, amount, description) VALUES (?,?,?,?)")
-       ->execute([$auth['user_id'], 'credit', $usdValue, "Konvèsyon {$points} pwen"]);
+       ->execute([$auth['user_id'], 'credit', $htgValue, "Konvèsyon {$points} pwen"]);
     $db->prepare("INSERT INTO points_transactions (user_id, type, points, description) VALUES (?,?,?,?)")
        ->execute([$auth['user_id'], 'redeem', $points, "Konvèti an kredi wallet"]);
 
-    success("Konvèsyon reyisi! {$points} pwen = \${$usdValue} kredi", [
+    success("Konvèsyon reyisi! {$points} pwen = {$htgValue} HTG kredi", [
         'points_used'    => $points,
-        'wallet_credited'=> $usdValue,
+        'wallet_credited'=> $htgValue,
     ]);
 }
 

@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { api, unwrapItem } from "@/lib/api";
 import type { Package, Product } from "@/lib/api";
-import { formatHTG, formatUSD } from "@/lib/format";
+import { formatHTG } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -158,13 +158,15 @@ function ProductPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{packageLabel(pkg)}</p>
-                      <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                        {soldOut ? "Pas disponible pour le moment" : formatHTG(pkg.price_htg)}
-                      </p>
+                      {soldOut && (
+                        <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                          Pas disponible pour le moment
+                        </p>
+                      )}
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-lg font-extrabold text-primary">
-                        {formatUSD(pkg.price_usd)}
+                        {formatHTG(pkg.price_htg)}
                       </p>
                       {active && (
                         <span className="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -242,7 +244,7 @@ function ProductPage() {
                   {activePackage ? packageLabel(activePackage) : "Sélectionne un package"}
                 </p>
                 <p className="text-xl font-extrabold">
-                  {activePackage ? formatUSD(activePackage.price_usd) : "—"}
+                  {activePackage ? formatHTG(activePackage.price_htg) : "—"}
                 </p>
               </div>
               <Button

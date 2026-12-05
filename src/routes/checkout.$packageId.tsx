@@ -5,7 +5,7 @@ import { Banknote, CreditCard, Smartphone, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { api, unwrapItem } from "@/lib/api";
 import type { PaymentMethod, Order, Product } from "@/lib/api";
-import { formatHTG, formatUSD } from "@/lib/format";
+import { formatHTG } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -106,7 +106,7 @@ function CheckoutPage() {
   const walletBalance = Number(wallet?.balance ?? 0);
   // The server makes the final check (a promo code can lower the price); this only avoids
   // offering the wallet when it clearly can't cover the package.
-  const walletTooLow = !coupon && pkg !== null && walletBalance < Number(pkg.price_usd ?? 0);
+  const walletTooLow = !coupon && pkg !== null && walletBalance < Number(pkg.price_htg ?? 0);
   const isAvailable = (id: PaymentMethod, available: boolean) =>
     available && !(id === "wallet" && walletTooLow);
 
@@ -163,10 +163,7 @@ function CheckoutPage() {
             {coupon && <p className="text-xs font-semibold text-primary">Code promo : {coupon}</p>}
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-2xl font-extrabold text-primary">{formatUSD(pkg?.price_usd)}</p>
-            <p className="text-xs font-semibold text-muted-foreground">
-              {formatHTG(pkg?.price_htg)}
-            </p>
+            <p className="text-2xl font-extrabold text-primary">{formatHTG(pkg?.price_htg)}</p>
           </div>
         </div>
       </section>
@@ -180,7 +177,7 @@ function CheckoutPage() {
             const desc = !m.available
               ? "Bientôt disponible"
               : m.id === "wallet"
-                ? `Solde : ${formatUSD(walletBalance)}${walletTooLow ? " — insuffisant" : ""}`
+                ? `Solde : ${formatHTG(walletBalance)}${walletTooLow ? " — insuffisant" : ""}`
                 : m.desc;
             return (
               <button

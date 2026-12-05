@@ -5,7 +5,7 @@ import { CheckCircle2, Clock, Copy, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api, unwrapItem } from "@/lib/api";
 import type { Order } from "@/lib/api";
-import { formatDate, formatHTG, formatUSD } from "@/lib/format";
+import { formatDate, formatHTG } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { RedeemGuideCard } from "@/components/redeem-guide";
@@ -101,9 +101,7 @@ function OrderPage() {
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-muted-foreground">Montant</dt>
-            <dd className="font-semibold">
-              {formatUSD(order?.price_usd)} · {formatHTG(order?.price_htg)}
-            </dd>
+            <dd className="font-semibold">{formatHTG(order?.price_htg)}</dd>
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-muted-foreground">Méthode</dt>
