@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CreditCard, Search, ShieldCheck, Zap } from "lucide-react";
 import { api, unwrapList } from "@/lib/api";
 import type { Product } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useTr } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GameCard, GameCardSkeleton } from "@/components/game-card";
@@ -34,6 +34,7 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { t } = useI18n();
+  const tr = useTr();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
@@ -93,13 +94,16 @@ function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-muted-foreground">
               <span className="inline-flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" /> Livraison instantanée
+                <Zap className="h-4 w-4 text-primary" />{" "}
+                {tr("Livraison instantanée", "Livrezon lamenm")}
               </span>
               <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-primary" /> Paiement sécurisé
+                <ShieldCheck className="h-4 w-4 text-primary" />{" "}
+                {tr("Paiement sécurisé", "Peman an sekirite")}
               </span>
               <span className="inline-flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-primary" /> Paiement MonCash
+                <CreditCard className="h-4 w-4 text-primary" />{" "}
+                {tr("Paiement MonCash", "Peye ak MonCash")}
               </span>
             </div>
           </div>
@@ -155,16 +159,18 @@ function HomePage() {
         <div className="grid items-center gap-6 rounded-[2rem] border border-border p-6 sm:p-10 md:grid-cols-[1.5fr_1fr]">
           <div>
             <h2 className="text-2xl font-extrabold sm:text-3xl">
-              Gagne des points à chaque recharge
+              {tr("Gagne des points à chaque recharge", "Genyen pwen chak fwa ou rechaje")}
             </h2>
             <p className="mt-3 max-w-lg text-sm text-muted-foreground sm:text-base">
-              Parraine tes amis, accumule des points et convertis-les en crédit dans ton
-              portefeuille IziTopUp.
+              {tr(
+                "Parraine tes amis, accumule des points et convertis-les en crédit dans ton portefeuille IziTopUp.",
+                "Envite zanmi w, ranmase pwen epi konvèti yo an kredi nan bous IziTopUp ou.",
+              )}
             </p>
           </div>
           <div className="flex md:justify-end">
             <Button asChild size="lg" className="h-13 rounded-2xl px-7 font-bold shadow-accent">
-              <Link to="/inscription">Créer mon compte</Link>
+              <Link to="/inscription">{tr("Créer mon compte", "Kreye kont mwen")}</Link>
             </Button>
           </div>
         </div>
@@ -173,21 +179,24 @@ function HomePage() {
       <section className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
         <div className="rounded-[2rem] bg-foreground px-6 py-10 text-background sm:px-12">
           <h2 className="text-2xl font-extrabold text-background sm:text-3xl">
-            Des questions avant de recharger&nbsp;?
+            {tr("Des questions avant de recharger\u00a0?", "Ou gen kesyon anvan ou rechaje?")}
           </h2>
           <p className="mt-3 max-w-lg text-sm opacity-80">
-            Consulte la FAQ ou écris-nous — on répond vite.
+            {tr(
+              "Consulte la FAQ ou écris-nous — on répond vite.",
+              "Gade FAQ a oswa ekri nou — n ap reponn ou vit.",
+            )}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="secondary" className="rounded-2xl font-bold">
-              <Link to="/faq">Voir la FAQ</Link>
+              <Link to="/faq">{tr("Voir la FAQ", "Gade FAQ a")}</Link>
             </Button>
             <Button
               asChild
               variant="outline"
               className="rounded-2xl border-background/30 bg-transparent font-bold text-background hover:bg-background/10 hover:text-background"
             >
-              <Link to="/contact">Nous contacter</Link>
+              <Link to="/contact">{tr("Nous contacter", "Kontakte nou")}</Link>
             </Button>
           </div>
         </div>

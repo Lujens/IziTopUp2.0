@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Product } from "@/lib/api";
 import { isProductOutOfStock } from "@/lib/stock";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/lib/i18n";
 
 function imageOf(product: Product): string | undefined {
   const candidate = product.image_url || product.image || (product["icon"] as string | undefined);
@@ -17,6 +18,7 @@ export function GameCard({ product }: { product: Product }) {
   const slug = String(product.slug ?? product.id ?? "");
   const packagesCount = product.packages?.length ?? 0;
   const soldOut = isProductOutOfStock(product);
+  const tr = useTr();
 
   return (
     <Link
@@ -47,7 +49,7 @@ export function GameCard({ product }: { product: Product }) {
         )}
         {soldOut && (
           <span className="absolute left-3 top-3 rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-bold text-background">
-            Pas disponible pour le moment
+            {tr("Pas disponible pour le moment", "Pa disponib kounye a")}
           </span>
         )}
         <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-background/90 opacity-0 transition-opacity group-hover:opacity-100">
@@ -58,10 +60,10 @@ export function GameCard({ product }: { product: Product }) {
         <h3 className="truncate text-base font-bold">{name}</h3>
         <p className="text-xs font-medium text-muted-foreground">
           {soldOut
-            ? "Bientôt de retour"
+            ? tr("Bientôt de retour", "Ap tounen byento")
             : packagesCount > 0
-              ? `${packagesCount} packages`
-              : "Recharge instantanée"}
+              ? `${packagesCount} ${tr("packages", "pake")}`
+              : tr("Recharge instantanée", "Rechaj rapid")}
         </p>
       </div>
     </Link>

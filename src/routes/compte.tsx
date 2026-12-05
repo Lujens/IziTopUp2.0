@@ -7,7 +7,7 @@ import { api, unwrapList } from "@/lib/api";
 import type { Order, ReferralStats, Wallet, WalletTransaction } from "@/lib/api";
 import { formatDate, formatHTG, initialsOf, toNumber } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useTr } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,6 +60,7 @@ function StatCard({
 
 function AccountPage() {
   const { t } = useI18n();
+  const tr = useTr();
   const navigate = useNavigate();
   const { user, isAuthenticated, ready, setUser } = useAuth();
   const queryClient = useQueryClient();
@@ -129,7 +130,7 @@ function AccountPage() {
   const referralLink =
     stats.referral_link ??
     (stats.referral_code
-      ? `https://izitopop.com/inscription?ref=${stats.referral_code}`
+      ? `https://izitopups.com/inscription?ref=${stats.referral_code}`
       : undefined);
 
   const copy = (value: string) => {
@@ -154,14 +155,16 @@ function AccountPage() {
           </div>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-extrabold sm:text-3xl">
-              {user?.first_name ? `Salut, ${user.first_name}` : t("account.title")}
+              {user?.first_name
+                ? `${tr("Salut", "Bonjou")}, ${user.first_name}`
+                : t("account.title")}
             </h1>
             <p className="truncate text-sm text-muted-foreground">{user?.email ?? ""}</p>
           </div>
         </div>
         <Button asChild className="shrink-0 rounded-2xl font-bold shadow-accent">
           <Link to="/boutique" search={{ q: undefined }}>
-            Recharger
+            {tr("Recharger", "Rechaje")}
           </Link>
         </Button>
       </header>
@@ -171,19 +174,19 @@ function AccountPage() {
           icon={WalletIcon}
           label={t("account.balance")}
           value={formatHTG(balance)}
-          hint="Portefeuille IziTopUp"
+          hint={tr("Portefeuille IziTopUp", "Bous IziTopUp")}
         />
         <StatCard
           icon={Sparkles}
           label={t("account.points")}
           value={String(toNumber(points))}
-          hint="Convertibles en crédit"
+          hint={tr("Convertibles en crédit", "Ou ka konvèti yo an kredi")}
         />
         <StatCard
           icon={ShoppingBag}
           label={t("account.orders")}
           value={String(orders.length)}
-          hint="Commandes au total"
+          hint={tr("Commandes au total", "Kòmand an total")}
         />
       </div>
 
@@ -209,9 +212,14 @@ function AccountPage() {
           )}
           {!ordersQuery.isLoading && orders.length === 0 && (
             <div className="rounded-3xl bg-secondary/70 p-8 text-center">
-              <p className="font-bold">Aucune commande pour l'instant</p>
+              <p className="font-bold">
+                {tr("Aucune commande pour l'instant", "Ou poko gen kòmand")}
+              </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Ta première recharge t'attend dans la boutique.
+                {tr(
+                  "Ta première recharge t'attend dans la boutique.",
+                  "Premye rechaj ou ap tann ou nan boutik la.",
+                )}
               </p>
             </div>
           )}
@@ -237,7 +245,17 @@ function AccountPage() {
                   <div className="shrink-0 text-right">
                     <p className="font-extrabold">{formatHTG(order.price_htg)}</p>
                     <p className="text-xs font-semibold uppercase text-muted-foreground">
-                      {order.payment_status ?? order.status ?? "—"}
+                      {(() => {
+                        const s = String(order.payment_status ?? order.status ?? "");
+                        const labels: Record<string, [string, string]> = {
+                          paid: ["Payée", "Peye"],
+                          pending: ["En attente", "Ap tann"],
+                          failed: ["Échouée", "Echwe"],
+                          refunded: ["Remboursée", "Ranbouse"],
+                        };
+                        const l = labels[s];
+                        return l ? tr(l[0], l[1]) : s || "—";
+                      })()}
                     </p>
                   </div>
                 </Link>

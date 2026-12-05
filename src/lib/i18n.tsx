@@ -121,3 +121,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 export function useI18n() {
   return useContext(I18nContext);
 }
+
+/** Inline French / Kreyòl text, for labels that aren't in the dictionary above. */
+export function useTr() {
+  const { lang } = useContext(I18nContext);
+  return useCallback((fr: string, ht: string) => (lang === "ht" ? ht : fr), [lang]);
+}

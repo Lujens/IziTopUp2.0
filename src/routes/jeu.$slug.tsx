@@ -7,7 +7,7 @@ import { api, unwrapItem } from "@/lib/api";
 import type { Package, Product } from "@/lib/api";
 import { formatHTG } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useTr } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +48,7 @@ function packageLabel(pkg: Package): string {
 function ProductPage() {
   const { slug } = Route.useParams();
   const { t } = useI18n();
+  const tr = useTr();
   const navigate = useNavigate();
   const { isAuthenticated, ready } = useAuth();
   const [selected, setSelected] = useState<string | null>(null);
@@ -80,7 +81,7 @@ function ProductPage() {
   const onContinue = () => {
     if (!activePackage) return;
     if (ready && !isAuthenticated) {
-      toast.info("Connecte-toi pour finaliser ta commande");
+      toast.info(tr("Connecte-toi pour finaliser ta commande", "Konekte pou fini kòmand ou"));
       navigate({ to: "/connexion" });
       return;
     }
@@ -122,7 +123,7 @@ function ProductPage() {
             </div>
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-accent-foreground">
-                <Zap className="h-3.5 w-3.5" /> Livraison instantanée
+                <Zap className="h-3.5 w-3.5" /> {tr("Livraison instantanée", "Livrezon lamenm")}
               </span>
               <h1 className="text-balance-tight mt-3 text-4xl font-extrabold sm:text-5xl">
                 {String(product.name ?? slug)}
@@ -160,7 +161,7 @@ function ProductPage() {
                       <p className="truncate text-sm font-bold">{packageLabel(pkg)}</p>
                       {soldOut && (
                         <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                          Pas disponible pour le moment
+                          {tr("Pas disponible pour le moment", "Pa disponib kounye a")}
                         </p>
                       )}
                     </div>
@@ -179,7 +180,7 @@ function ProductPage() {
               })}
               {packages.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  Aucun package disponible pour le moment.
+                  {tr("Aucun package disponible pour le moment.", "Pa gen pake disponib kounye a.")}
                 </p>
               )}
             </div>
@@ -218,10 +219,12 @@ function ProductPage() {
                     try {
                       await api.referrals.validateCoupon(coupon, product.id);
                       setCouponState("valid");
-                      toast.success("Code promo appliqué");
+                      toast.success(tr("Code promo appliqué", "Kòd pwomo aplike"));
                     } catch (err) {
                       setCouponState("invalid");
-                      toast.error(err instanceof Error ? err.message : "Code invalide");
+                      toast.error(
+                        err instanceof Error ? err.message : tr("Code invalide", "Kòd la pa valid"),
+                      );
                     }
                   }}
                 >
@@ -229,10 +232,14 @@ function ProductPage() {
                 </Button>
               </div>
               {couponState === "valid" && (
-                <p className="text-xs font-semibold text-success">Code valide</p>
+                <p className="text-xs font-semibold text-success">
+                  {tr("Code valide", "Kòd la valid")}
+                </p>
               )}
               {couponState === "invalid" && (
-                <p className="text-xs font-semibold text-destructive">Code invalide</p>
+                <p className="text-xs font-semibold text-destructive">
+                  {tr("Code invalide", "Kòd la pa valid")}
+                </p>
               )}
             </div>
           </section>
@@ -241,7 +248,9 @@ function ProductPage() {
             <div className="mx-auto flex max-w-5xl items-center gap-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-muted-foreground">
-                  {activePackage ? packageLabel(activePackage) : "Sélectionne un package"}
+                  {activePackage
+                    ? packageLabel(activePackage)
+                    : tr("Sélectionne un package", "Chwazi yon pake")}
                 </p>
                 <p className="text-xl font-extrabold">
                   {activePackage ? formatHTG(activePackage.price_htg) : "—"}

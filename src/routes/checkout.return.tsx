@@ -8,6 +8,7 @@ import type { Order } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { RedeemGuideCard } from "@/components/redeem-guide";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/checkout/return")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -33,6 +34,7 @@ function CheckoutReturnPage() {
   const { orderId, transactionId } = Route.useSearch();
   const navigate = useNavigate();
   const { isAuthenticated, ready } = useAuth();
+  const tr = useTr();
   const [state, setState] = useState<VerifyState>(orderId || transactionId ? "loading" : "missing");
   const [order, setOrder] = useState<Order | null>(null);
   const confettiFired = useRef(false);
@@ -100,7 +102,9 @@ function CheckoutReturnPage() {
         {state === "loading" && (
           <div className="flex flex-col items-center gap-4 py-10 text-center">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-base font-semibold text-muted-foreground">Ap verifye peman ou...</p>
+            <p className="text-base font-semibold text-muted-foreground">
+              {tr("Vérification de ton paiement…", "N ap verifye peman ou...")}
+            </p>
           </div>
         )}
 
@@ -108,10 +112,13 @@ function CheckoutReturnPage() {
           <div className="flex flex-col items-center gap-4 py-10 text-center">
             <XCircle className="h-10 w-10 text-destructive" />
             <p className="text-base font-semibold text-muted-foreground">
-              Nou pa jwenn enfòmasyon kòmand lan.
+              {tr(
+                "Nous ne trouvons pas les informations de la commande.",
+                "Nou pa jwenn enfòmasyon kòmand lan.",
+              )}
             </p>
             <Button asChild className="mt-2 rounded-2xl font-bold shadow-accent">
-              <Link to="/">Retounen lakay</Link>
+              <Link to="/">{tr("Retour à l'accueil", "Retounen lakay")}</Link>
             </Button>
           </div>
         )}
@@ -119,9 +126,11 @@ function CheckoutReturnPage() {
         {state === "failed" && (
           <div className="flex flex-col items-center gap-4 py-10 text-center">
             <XCircle className="h-10 w-10 text-destructive" />
-            <p className="text-base font-semibold">Peman echwe — kontakte sipò nou</p>
+            <p className="text-base font-semibold">
+              {tr("Paiement échoué — contacte notre support", "Peman echwe — kontakte sipò nou")}
+            </p>
             <Button asChild className="mt-2 rounded-2xl font-bold shadow-accent">
-              <Link to="/">Retounen lakay</Link>
+              <Link to="/">{tr("Retour à l'accueil", "Retounen lakay")}</Link>
             </Button>
           </div>
         )}
@@ -130,10 +139,13 @@ function CheckoutReturnPage() {
           <div className="flex flex-col items-center gap-4 py-10 text-center">
             <Loader2 className="h-10 w-10 text-primary" />
             <p className="text-base font-semibold">
-              Peman an ap trete — tcheke dashboard ou nan kèk minit
+              {tr(
+                "Paiement en cours de traitement — vérifie ton compte dans quelques minutes",
+                "Peman an ap trete — tcheke kont ou nan kèk minit",
+              )}
             </p>
             <Button asChild variant="outline" className="mt-2 rounded-2xl font-bold">
-              <Link to="/compte">Ale nan dashboard mwen</Link>
+              <Link to="/compte">{tr("Aller à mon compte", "Ale nan kont mwen")}</Link>
             </Button>
           </div>
         )}
@@ -143,20 +155,22 @@ function CheckoutReturnPage() {
             <div className="flex items-center gap-3">
               <CheckCircle2 className="h-8 w-8 text-success" />
               <div className="min-w-0">
-                <h1 className="truncate text-2xl font-extrabold sm:text-3xl">Paiement confirmé</h1>
+                <h1 className="truncate text-2xl font-extrabold sm:text-3xl">
+                  {tr("Paiement confirmé", "Peman konfime")}
+                </h1>
                 <p className="truncate text-sm text-muted-foreground">
-                  Commande {order?.order_number ?? `#${orderId ?? ""}`}
+                  {tr("Commande", "Kòmand")} {order?.order_number ?? `#${orderId ?? ""}`}
                 </p>
               </div>
             </div>
 
             <dl className="mt-8 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Produit</dt>
+                <dt className="text-muted-foreground">{tr("Produit", "Pwodwi")}</dt>
                 <dd className="truncate font-semibold">{order?.product_name ?? "—"}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted-foreground">Package</dt>
+                <dt className="text-muted-foreground">{tr("Package", "Pake")}</dt>
                 <dd className="truncate font-semibold">
                   {order?.package_name ?? order?.package_label ?? "—"}
                 </dd>
@@ -166,7 +180,7 @@ function CheckoutReturnPage() {
             {order?.delivered_code && (
               <div className="mt-8 rounded-2xl bg-primary-soft p-5">
                 <p className="text-xs font-bold uppercase tracking-wide text-accent-foreground">
-                  Ton code
+                  {tr("Ton code", "Kòd ou")}
                 </p>
                 <div className="mt-2 flex items-center gap-3">
                   <code className="min-w-0 flex-1 break-all text-lg font-extrabold">
@@ -177,10 +191,10 @@ function CheckoutReturnPage() {
                     className="shrink-0 rounded-xl font-bold"
                     onClick={() => {
                       navigator.clipboard.writeText(String(order.delivered_code));
-                      toast.success("Code copié !");
+                      toast.success(tr("Code copié !", "Kòd la kopye!"));
                     }}
                   >
-                    <Copy className="mr-1.5 h-4 w-4" /> Copier
+                    <Copy className="mr-1.5 h-4 w-4" /> {tr("Copier", "Kopye")}
                   </Button>
                 </div>
               </div>
@@ -195,11 +209,11 @@ function CheckoutReturnPage() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="outline" className="rounded-2xl font-bold">
-                <Link to="/compte">Mes commandes</Link>
+                <Link to="/compte">{tr("Mes commandes", "Kòmand mwen yo")}</Link>
               </Button>
               <Button asChild className="rounded-2xl font-bold shadow-accent">
                 <Link to="/boutique" search={{ q: undefined }}>
-                  Recharger encore
+                  {tr("Recharger encore", "Rechaje ankò")}
                 </Link>
               </Button>
             </div>

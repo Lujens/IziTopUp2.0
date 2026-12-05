@@ -8,7 +8,7 @@ import type { PaymentMethod, Order, Product } from "@/lib/api";
 import { formatHTG } from "@/lib/format";
 import { isOutOfStock } from "@/lib/stock";
 import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, useTr } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ const methods: Array<{
   {
     id: "moncash",
     label: "MonCash",
-    desc: "Paiement mobile Digicel",
+    desc: "Paiement mobile Digicel|Peman mobil Digicel",
     icon: Smartphone,
     logo: "/moncash-logo.jpg",
     available: true,
@@ -55,22 +55,22 @@ const methods: Array<{
   {
     id: "natcash",
     label: "NatCash",
-    desc: "Paiement mobile Natcom",
+    desc: "Paiement mobile Natcom|Peman mobil Natcom",
     icon: Banknote,
     logo: "/natcash-logo.png",
     available: false,
   },
   {
     id: "card",
-    label: "Carte bancaire",
+    label: "Carte bancaire|Kat bankè",
     desc: "Visa / Mastercard",
     icon: CreditCard,
     available: false,
   },
   {
     id: "wallet",
-    label: "Portefeuille IziTopUp",
-    desc: "Utilise ton solde",
+    label: "Portefeuille IziTopUp|Bous IziTopUp",
+    desc: "Utilise ton solde|Sèvi ak balans ou",
     icon: Wallet,
     available: true,
   },
@@ -80,6 +80,7 @@ function CheckoutPage() {
   const { packageId } = Route.useParams();
   const { slug, playerId, coupon } = Route.useSearch();
   const { t } = useI18n();
+  const tr = useTr();
   const navigate = useNavigate();
   const { isAuthenticated, ready } = useAuth();
   const [method, setMethod] = useState<PaymentMethod>("moncash");
@@ -120,7 +121,7 @@ function CheckoutPage() {
         ...(coupon ? { coupon_code: coupon } : {}),
       })) as Order;
       const orderId = String(order.order_id ?? order.id ?? "");
-      if (!orderId) throw new Error("Commande introuvable");
+      if (!orderId) throw new Error(tr("Commande introuvable", "Nou pa jwenn kòmand lan"));
 
       // Wallet orders are paid and delivered by the server right away.
       if (method === "wallet") {
@@ -135,7 +136,9 @@ function CheckoutPage() {
       }
       navigate({ to: "/commande/$id", params: { id: orderId } });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Paiement impossible");
+      toast.error(
+        err instanceof Error ? err.message : tr("Paiement impossible", "Peman an pa pase"),
+      );
     } finally {
       setLoading(false);
     }
@@ -157,10 +160,14 @@ function CheckoutPage() {
             </p>
             {playerId && (
               <p className="mt-2 text-xs font-semibold text-muted-foreground">
-                ID joueur : {playerId}
+                {tr("ID joueur", "ID jwè")} : {playerId}
               </p>
             )}
-            {coupon && <p className="text-xs font-semibold text-primary">Code promo : {coupon}</p>}
+            {coupon && (
+              <p className="text-xs font-semibold text-primary">
+                {tr("Code promo", "Kòd pwomo")} : {coupon}
+              </p>
+            )}
           </div>
           <div className="shrink-0 text-right">
             <p className="text-2xl font-extrabold text-primary">{formatHTG(pkg?.price_htg)}</p>
@@ -174,11 +181,17 @@ function CheckoutPage() {
           {methods.map((m) => {
             const available = isAvailable(m.id, m.available);
             const active = method === m.id && available;
+            // Labels are "French|Kreyòl"
+            const pick = (text: string) => {
+              const [fr, ht] = text.split("|");
+              return tr(fr ?? text, ht ?? fr ?? text);
+            };
+            const label = pick(m.label);
             const desc = !m.available
-              ? "Bientôt disponible"
+              ? tr("Bientôt disponible", "Byento disponib")
               : m.id === "wallet"
-                ? `Solde : ${formatHTG(walletBalance)}${walletTooLow ? " — insuffisant" : ""}`
-                : m.desc;
+                ? `${tr("Solde", "Balans")} : ${formatHTG(walletBalance)}${walletTooLow ? tr(" — insuffisant", " — pa ase") : ""}`
+                : pick(m.desc);
             return (
               <button
                 key={m.id}
@@ -198,7 +211,7 @@ function CheckoutPage() {
                 {m.logo ? (
                   <img
                     src={m.logo}
-                    alt={m.label}
+                    alt={label}
                     width={40}
                     height={40}
                     className="h-10 w-10 shrink-0 rounded-xl object-cover"
@@ -214,7 +227,7 @@ function CheckoutPage() {
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold">{m.label}</span>
+                  <span className="block truncate text-sm font-bold">{label}</span>
                   <span className="block truncate text-xs text-muted-foreground">{desc}</span>
                 </span>
               </button>
@@ -229,10 +242,17 @@ function CheckoutPage() {
         onClick={pay}
         className="mt-8 h-14 w-full rounded-2xl text-base font-bold shadow-accent"
       >
-        {outOfStock ? "Pas disponible pour le moment" : loading ? "Traitement…" : t("checkout.pay")}
+        {outOfStock
+          ? tr("Pas disponible pour le moment", "Pa disponib kounye a")
+          : loading
+            ? tr("Traitement…", "N ap trete…")
+            : t("checkout.pay")}
       </Button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        Paiement traité de manière sécurisée. Ton code est livré dès la confirmation.
+        {tr(
+          "Paiement traité de manière sécurisée. Ton code est livré dès la confirmation.",
+          "Peman an fèt an sekirite. Ou resevwa kòd ou depi peman an konfime.",
+        )}
       </p>
     </div>
   );
